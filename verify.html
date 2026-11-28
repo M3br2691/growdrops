@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Email - GrowDrops</title>
+</head>
+<body>
+
+  <h1>GrowDrops</h1>
+  <h2>Email verification</h2>
+
+  <p id="verification-message">Verifying your email address...</p>
+
+  <script>
+    const BACKEND_URL =
+      "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+    const message = document.getElementById("verification-message");
+
+    async function verifyEmail() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("token");
+
+      if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+        message.textContent = "Invalid verification link.";
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BACKEND_URL}/verify`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ token })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          message.textContent =
+            data.error || "Email verification failed.";
+          return;
+        }
+
+        message.textContent =
+          "Your email has been verified successfully. You can now log in.";
+
+      } catch (error) {
+        console.error("Verification error:", error);
+        message.textContent =
+          "Could not connect to the server. Please try again later.";
+      }
+    }
+
+    verifyEmail();
+  </script>
+
+</body>
+</html>
