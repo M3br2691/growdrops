@@ -48,7 +48,7 @@
 
         nav {
             display: flex;
-            gap: 28px;
+            gap: 22px;
             flex-wrap: wrap;
         }
 
@@ -65,10 +65,16 @@
         .session-status {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
             font-size: 13px;
             color: #b5c8bb;
+        }
+
+        .session-link {
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .session-email {
@@ -90,6 +96,32 @@
         .logout-button:hover {
             background: #80d69b;
             color: #102019;
+        }
+
+        .logout-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .site-notice {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(90%, 600px);
+            padding: 14px 20px;
+            border: 1px solid #80d69b;
+            border-radius: 8px;
+            background: #1c3027;
+            color: #f2f7f3;
+            text-align: center;
+            font-size: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+            z-index: 1000;
+        }
+
+        .site-notice[hidden] {
+            display: none;
         }
 
         .hero {
@@ -159,7 +191,8 @@
             margin: 0 auto 42px;
         }
 
-        .steps {
+        .steps,
+        .features {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 22px;
@@ -186,17 +219,10 @@
             font-size: 19px;
         }
 
-        .step p {
+        .step p,
+        .feature p {
             color: #b5c8bb;
             font-size: 14px;
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-            max-width: 1000px;
-            margin: 0 auto;
         }
 
         .feature {
@@ -209,9 +235,78 @@
             font-size: 18px;
         }
 
-        .feature p {
-            color: #b5c8bb;
+        .auth-box {
+            max-width: 500px;
+            margin: 40px auto 0;
+            padding: 30px;
+            background: #1a2b22;
+            border: 1px solid #42634f;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .auth-form label,
+        .claim-form label {
+            display: block;
+            color: #d4e6d9;
+            margin-bottom: 8px;
             font-size: 14px;
+        }
+
+        .auth-form input,
+        .claim-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .auth-form input:focus,
+        .claim-form input:focus {
+            outline: 2px solid #80d69b;
+        }
+
+        .auth-button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .auth-message {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 15px;
+            color: #b5c8bb;
+            overflow-wrap: anywhere;
+        }
+
+        .auth-message a {
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .resend-help {
+            margin-top: 18px;
+            text-align: center;
+            color: #b5c8bb;
+            font-size: 13px;
+        }
+
+        .resend-help a {
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .faucet-box {
@@ -238,40 +333,10 @@
             margin-top: 20px;
         }
 
-        footer {
-            border-top: 1px solid #294137;
-            text-align: center;
-            padding: 30px 20px;
-            color: #82988a;
-            font-size: 13px;
-        }
-
         .claim-form {
             max-width: 500px;
             margin: 30px auto 0;
             text-align: left;
-        }
-
-        .claim-form label {
-            display: block;
-            color: #d4e6d9;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-
-        .claim-form input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #42634f;
-            border-radius: 7px;
-            background: #101b18;
-            color: #f2f7f3;
-            font-size: 15px;
-            margin-bottom: 18px;
-        }
-
-        .claim-form input:focus {
-            outline: 2px solid #80d69b;
         }
 
         .claim-button {
@@ -289,55 +354,12 @@
             margin-top: 15px;
         }
 
-        .auth-box {
-            max-width: 500px;
-            margin: 40px auto 0;
-            padding: 30px;
-            background: #1a2b22;
-            border: 1px solid #42634f;
-            border-radius: 12px;
-            text-align: left;
-        }
-
-        .auth-box h2 {
+        footer {
+            border-top: 1px solid #294137;
             text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .auth-form label {
-            display: block;
-            color: #d4e6d9;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-
-        .auth-form input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #42634f;
-            border-radius: 7px;
-            background: #101b18;
-            color: #f2f7f3;
-            font-size: 15px;
-            margin-bottom: 18px;
-        }
-
-        .auth-form input:focus {
-            outline: 2px solid #80d69b;
-        }
-
-        .auth-button {
-            width: 100%;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .auth-message {
-            text-align: center;
+            padding: 30px 20px;
+            color: #82988a;
             font-size: 13px;
-            margin-top: 15px;
-            color: #b5c8bb;
         }
 
         @media (max-width: 700px) {
@@ -373,6 +395,14 @@
 
 <body>
 
+    <div
+        class="site-notice"
+        id="site-notice"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
     <header>
         <div class="logo">GrowDrops</div>
 
@@ -380,12 +410,22 @@
             <a href="#home">Home</a>
             <a href="#how-it-works">How it works</a>
             <a href="#why-growdrops">Why GrowDrops</a>
+            <a href="#account">Account</a>
             <a href="#faucet">Faucet</a>
         </nav>
 
         <div class="session-status" aria-live="polite">
-            <span id="session-label">Not logged in</span>
-            <span class="session-email" id="session-email"></span>
+            <a
+                class="session-link"
+                id="session-link"
+                href="#account"
+            >Not logged in</a>
+
+            <span
+                class="session-email"
+                id="session-email"
+            ></span>
+
             <button
                 class="logout-button"
                 id="logout-button"
@@ -521,7 +561,12 @@
                         Create Account
                     </button>
 
-                    <p class="auth-message" id="register-message" role="status" aria-live="polite"></p>
+                    <p
+                        class="auth-message"
+                        id="register-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
                 </form>
             </div>
 
@@ -551,7 +596,17 @@
                         Log In
                     </button>
 
-                    <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+                    <p
+                        class="auth-message"
+                        id="login-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                    <p class="resend-help">
+                        Didn't receive your verification email?
+                        <a href="resend.html">Resend it here.</a>
+                    </p>
                 </form>
             </div>
         </section>
@@ -563,7 +618,9 @@
                 <span class="status">Coming soon</span>
 
                 <form class="claim-form">
-                    <label for="wallet">Your FaucetPay email or wallet address</label>
+                    <label for="wallet">
+                        Your FaucetPay email or wallet address
+                    </label>
 
                     <input
                         type="text"
@@ -574,7 +631,11 @@
                         disabled
                     >
 
-                    <button class="button claim-button" type="button" disabled>
+                    <button
+                        class="button claim-button"
+                        type="button"
+                        disabled
+                    >
                         Claim Now
                     </button>
 
@@ -595,22 +656,63 @@
     const BACKEND_URL =
         "https://growdrops-backend.mariaeugebrb.workers.dev";
 
-    const sessionLabel = document.getElementById("session-label");
+    const registerForm = document.getElementById("register-form");
+    const loginForm = document.getElementById("login-form");
+
+    const sessionLink = document.getElementById("session-link");
     const sessionEmail = document.getElementById("session-email");
     const logoutButton = document.getElementById("logout-button");
 
+    const siteNotice = document.getElementById("site-notice");
+    const registerMessage = document.getElementById("register-message");
+    const loginMessage = document.getElementById("login-message");
+
     let authToken = null;
+    let noticeTimeout = null;
+
+    function showNotice(message) {
+        siteNotice.textContent = message;
+        siteNotice.hidden = false;
+
+        clearTimeout(noticeTimeout);
+
+        noticeTimeout = setTimeout(() => {
+            siteNotice.hidden = true;
+        }, 8000);
+    }
 
     function updateSessionUI(user = null) {
         if (user) {
-            sessionLabel.textContent = "Logged in as";
+            sessionLink.textContent = "Logged in as";
+            sessionLink.removeAttribute("href");
+
             sessionEmail.textContent = user.email;
             logoutButton.hidden = false;
         } else {
-            sessionLabel.textContent = "Not logged in";
+            sessionLink.textContent = "Not logged in";
+            sessionLink.href = "#account";
+
             sessionEmail.textContent = "";
             logoutButton.hidden = true;
         }
+    }
+
+    function showLoginError(message) {
+        loginMessage.textContent = message;
+
+        if (
+            message.toLowerCase().includes("verify your email")
+        ) {
+            loginMessage.appendChild(document.createElement("br"));
+
+            const resendLink = document.createElement("a");
+            resendLink.href = "resend.html";
+            resendLink.textContent = "Resend verification email";
+
+            loginMessage.appendChild(resendLink);
+        }
+
+        showNotice(message);
     }
 
     async function checkBackend() {
@@ -625,20 +727,23 @@
             console.log("GrowDrops backend:", data);
 
         } catch (error) {
-            console.error("Could not connect to GrowDrops backend:", error);
+            console.error(
+                "Could not connect to GrowDrops backend:",
+                error
+            );
         }
     }
-
-    const registerForm = document.getElementById("register-form");
 
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = document.getElementById("register-email").value;
-        const password = document.getElementById("register-password").value;
-        const message = document.getElementById("register-message");
+        const email =
+            document.getElementById("register-email").value.trim();
 
-        message.textContent = "Creating your account...";
+        const password =
+            document.getElementById("register-password").value;
+
+        registerMessage.textContent = "Creating your account...";
 
         try {
             const response = await fetch(`${BACKEND_URL}/register`, {
@@ -655,24 +760,27 @@
                 throw new Error(data.error || "Registration failed");
             }
 
-            message.textContent = data.message;
+            registerMessage.textContent = data.message;
             registerForm.reset();
 
+            showNotice(data.message);
+
         } catch (error) {
-            message.textContent = error.message;
+            registerMessage.textContent = error.message;
+            showNotice(error.message);
         }
     });
-
-    const loginForm = document.getElementById("login-form");
 
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = document.getElementById("login-email").value;
-        const password = document.getElementById("login-password").value;
-        const message = document.getElementById("login-message");
+        const email =
+            document.getElementById("login-email").value.trim();
 
-        message.textContent = "Logging in...";
+        const password =
+            document.getElementById("login-password").value;
+
+        loginMessage.textContent = "Logging in...";
 
         try {
             const response = await fetch(`${BACKEND_URL}/login`, {
@@ -695,12 +803,20 @@
 
             updateSessionUI(sessionData.user);
 
-            message.textContent = "Login successful.";
+            loginMessage.textContent = "Login successful.";
             loginForm.reset();
 
+            showNotice("Login successful.");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
         } catch (error) {
-            message.textContent = error.message;
+            authToken = null;
             updateSessionUI();
+            showLoginError(error.message);
         }
     });
 
@@ -720,6 +836,7 @@
         if (!response.ok) {
             authToken = null;
             updateSessionUI();
+
             throw new Error(data.error || "Session invalid");
         }
 
@@ -754,12 +871,19 @@
             authToken = null;
             updateSessionUI();
 
-            document.getElementById("login-message").textContent =
+            loginMessage.textContent =
                 "You have logged out successfully.";
 
+            showNotice("You have logged out successfully.");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
         } catch (error) {
-            document.getElementById("login-message").textContent =
-                error.message;
+            loginMessage.textContent = error.message;
+            showNotice(error.message);
 
         } finally {
             logoutButton.disabled = false;
