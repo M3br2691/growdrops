@@ -1,73 +1,221 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resend Verification - GrowDrops</title>
-</head>
-<body>
-  <h1>GrowDrops</h1>
-  <h2>Resend verification email</h2>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resend Verification | GrowDrops</title>
 
-  <p>Enter the email address used to create your account.</p>
-
-  <form id="resend-form">
-    <label for="email">Email address:</label>
-    <input
-      type="email"
-      id="email"
-      required
-      autocomplete="email"
-    >
-    <button type="submit">Send verification email</button>
-  </form>
-
-  <p id="message"></p>
-
-  <script>
-    const BACKEND_URL =
-      "https://growdrops-backend.mariaeugebrb.workers.dev";
-
-    const form = document.getElementById("resend-form");
-    const message = document.getElementById("message");
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      const email = document.getElementById("email").value.trim();
-
-      message.textContent = "Sending request...";
-
-      try {
-        const response = await fetch(
-          `${BACKEND_URL}/resend-verification`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ email })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          message.textContent =
-            data.error || "Could not send the request.";
-          return;
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
-        message.textContent =
-          "If the account requires verification, an email will be sent.";
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
 
-      } catch (error) {
-        console.error("Resend error:", error);
-        message.textContent =
-          "Could not connect to the server. Please try again later.";
-      }
-    });
-  </script>
+        .resend-box {
+            width: 100%;
+            max-width: 480px;
+            padding: 35px;
+            background: #1a2b22;
+            border: 1px solid #42634f;
+            border-radius: 12px;
+        }
+
+        .logo {
+            color: #80d69b;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .description {
+            color: #b5c8bb;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #d4e6d9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        input:focus {
+            outline: 2px solid #80d69b;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #80d69b;
+            color: #102019;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #a1e9b5;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #message {
+            color: #b5c8bb;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .spam-help {
+            color: #b5c8bb;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link {
+            display: block;
+            color: #80d69b;
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="resend-box">
+        <div class="logo">GrowDrops</div>
+
+        <h1>Resend verification email</h1>
+
+        <p class="description">
+            Enter the email address you used to create your account.
+        </p>
+
+        <form id="resend-form">
+            <label for="email">Email address:</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                autocomplete="email"
+            >
+
+            <button type="submit" id="resend-button">
+                Send verification email
+            </button>
+        </form>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+        <p class="spam-help">
+            If you don't see the email in your inbox,
+            please check your Spam or Promotions folder.
+        </p>
+
+        <a class="back-link" href="index.html#login-panel">
+            Return to GrowDrops and log in
+        </a>
+    </main>
+
+    <script>
+        const BACKEND_URL =
+            "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+        const form = document.getElementById("resend-form");
+        const message = document.getElementById("message");
+        const resendButton = document.getElementById("resend-button");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            message.textContent = "Sending request...";
+            resendButton.disabled = true;
+            resendButton.textContent = "Sending...";
+
+            try {
+                const response = await fetch(
+                    `${BACKEND_URL}/resend-verification`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ email })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.textContent =
+                        data.error || "Could not send the request.";
+                    return;
+                }
+
+                message.textContent =
+                    "If the account requires verification, an email will be sent. " +
+                    "Please check your Spam or Promotions folder if you don't see it.";
+
+            } catch (error) {
+                console.error("Resend error:", error);
+
+                message.textContent =
+                    "Could not connect to the server. Please try again later.";
+
+            } finally {
+                resendButton.disabled = false;
+                resendButton.textContent = "Send verification email";
+            }
+        });
+    </script>
+
 </body>
 </html>
