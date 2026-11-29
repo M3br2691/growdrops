@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="GrowDrops - Small rewards. Big steps. Start your crypto journey with simple rewards.">
+    <meta name="description"
+        content="GrowDrops - Small rewards. Big steps. Start your crypto journey with simple rewards.">
     <title>GrowDrops | Small rewards. Big steps.</title>
 
     <style>
@@ -193,6 +195,10 @@
             flex-wrap: wrap;
         }
 
+        .logged-in .hero-actions {
+            display: none;
+        }
+
         .hero-info-link {
             display: block;
             margin-top: 22px;
@@ -272,6 +278,10 @@
             gap: 12px;
             margin: 0 auto 25px;
             flex-wrap: wrap;
+        }
+
+        .account-switcher[hidden] {
+            display: none;
         }
 
         .account-switch-button {
@@ -496,35 +506,17 @@
         </nav>
 
         <div class="session-status" aria-live="polite">
-            <a
-                class="session-link"
-                id="session-link"
-                href="#login"
-            >Not logged in</a>
+            <a class="session-link" id="session-link" href="#login-panel">Not logged in</a>
 
-            <span
-                class="session-email"
-                id="session-email"
-            ></span>
+            <span class="session-email" id="session-email"></span>
 
-            <button
-                class="logout-button"
-                id="logout-button"
-                type="button"
-                hidden
-            >
+            <button class="logout-button" id="logout-button" type="button" hidden>
                 Log Out
             </button>
         </div>
     </header>
 
-    <div
-        class="site-notice"
-        id="site-notice"
-        role="status"
-        aria-live="polite"
-        hidden
-    ></div>
+    <div class="site-notice" id="site-notice" role="status" aria-live="polite" hidden></div>
 
     <main>
         <section class="hero" id="home">
@@ -541,19 +533,11 @@
             </p>
 
             <div class="hero-actions">
-                <a
-                    class="button"
-                    href="#account"
-                    data-account-view="register"
-                >
+                <a class="button" href="#account" data-account-view="register">
                     Create Account
                 </a>
 
-                <a
-                    class="button-secondary"
-                    href="#login"
-                    data-account-view="login"
-                >
+                <a class="button-secondary" href="#login-panel" data-account-view="login">
                     Log In
                 </a>
             </div>
@@ -632,7 +616,6 @@
                 </article>
             </div>
         </section>
-
         <section class="section section-dark" id="account">
             <h2>Your GrowDrops Account</h2>
 
@@ -642,21 +625,11 @@
             </p>
 
             <div class="account-switcher" id="account-switcher">
-                <button
-                    class="account-switch-button"
-                    id="show-login"
-                    type="button"
-                    aria-pressed="true"
-                >
+                <button class="account-switch-button" id="show-login" type="button" aria-pressed="true">
                     Log In
                 </button>
 
-                <button
-                    class="account-switch-button"
-                    id="show-register"
-                    type="button"
-                    aria-pressed="false"
-                >
+                <button class="account-switch-button" id="show-register" type="button" aria-pressed="false">
                     Create Account
                 </button>
             </div>
@@ -666,41 +639,20 @@
 
                 <form class="auth-form" id="login-form">
                     <label for="login-email">Email address</label>
-                    <input
-                        type="email"
-                        id="login-email"
-                        name="email"
-                        autocomplete="email"
-                        required
-                    >
+                    <input type="email" id="login-email" name="email" autocomplete="email" required>
 
                     <label for="login-password">Password</label>
-                    <input
-                        type="password"
-                        id="login-password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <input type="password" id="login-password" name="password" autocomplete="current-password" required>
 
                     <button class="button auth-button" type="submit">
                         Log In
                     </button>
 
-                    <p
-                        class="auth-message"
-                        id="login-message"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
+                    <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
 
                     <p class="verification-help">
                         Didn't receive your verification email?
-                        <a
-                            href="resend.html"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >Resend it here.</a>
+                        <a href="resend.html" target="_blank" rel="noopener noreferrer">Resend it here.</a>
                     </p>
                 </form>
             </div>
@@ -710,35 +662,17 @@
 
                 <form class="auth-form" id="register-form">
                     <label for="register-email">Email address</label>
-                    <input
-                        type="email"
-                        id="register-email"
-                        name="email"
-                        autocomplete="email"
-                        required
-                    >
+                    <input type="email" id="register-email" name="email" autocomplete="email" required>
 
                     <label for="register-password">Password</label>
-                    <input
-                        type="password"
-                        id="register-password"
-                        name="password"
-                        minlength="12"
-                        maxlength="128"
-                        autocomplete="new-password"
-                        required
-                    >
+                    <input type="password" id="register-password" name="password" minlength="12" maxlength="128"
+                        autocomplete="new-password" required>
 
                     <button class="button auth-button" type="submit">
                         Create Account
                     </button>
 
-                    <p
-                        class="auth-message"
-                        id="register-message"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
+                    <p class="auth-message" id="register-message" role="status" aria-live="polite"></p>
 
                     <p class="verification-help">
                         After registering, check your inbox.
@@ -767,20 +701,10 @@
                         Your FaucetPay email or wallet address
                     </label>
 
-                    <input
-                        type="text"
-                        id="wallet"
-                        name="wallet"
-                        placeholder="Enter your FaucetPay address"
-                        autocomplete="off"
-                        disabled
-                    >
+                    <input type="text" id="wallet" name="wallet" placeholder="Enter your FaucetPay address"
+                        autocomplete="off" disabled>
 
-                    <button
-                        class="button claim-button"
-                        type="button"
-                        disabled
-                    >
+                    <button class="button claim-button" type="button" disabled>
                         Claim Now
                     </button>
 
@@ -797,292 +721,262 @@
         <p>Small rewards. Big steps.</p>
     </footer>
 
-<script>
-    const BACKEND_URL =
-        "https://growdrops-backend.mariaeugebrb.workers.dev";
+    <script>
+        const BACKEND_URL =
+            "https://growdrops-backend.mariaeugebrb.workers.dev";
 
-    const registerForm = document.getElementById("register-form");
-    const loginForm = document.getElementById("login-form");
+        const registerForm = document.getElementById("register-form");
+        const loginForm = document.getElementById("login-form");
 
-    const registerPanel = document.getElementById("register-panel");
-    const loginPanel = document.getElementById("login-panel");
-    const accountSwitcher = document.getElementById("account-switcher");
-    const accountLoggedIn = document.getElementById("account-logged-in");
+        const registerPanel = document.getElementById("register-panel");
+        const loginPanel = document.getElementById("login-panel");
+        const accountSwitcher = document.getElementById("account-switcher");
+        const accountLoggedIn = document.getElementById("account-logged-in");
 
-    const showLoginButton = document.getElementById("show-login");
-    const showRegisterButton = document.getElementById("show-register");
+        const showLoginButton = document.getElementById("show-login");
+        const showRegisterButton = document.getElementById("show-register");
 
-    const sessionLink = document.getElementById("session-link");
-    const sessionEmail = document.getElementById("session-email");
-    const logoutButton = document.getElementById("logout-button");
-    const accountEmail = document.getElementById("account-email");
+        const sessionLink = document.getElementById("session-link");
+        const sessionEmail = document.getElementById("session-email");
+        const logoutButton = document.getElementById("logout-button");
+        const accountEmail = document.getElementById("account-email");
 
-    const siteNotice = document.getElementById("site-notice");
-    const registerMessage = document.getElementById("register-message");
-    const loginMessage = document.getElementById("login-message");
+        const siteNotice = document.getElementById("site-notice");
+        const registerMessage = document.getElementById("register-message");
+        const loginMessage = document.getElementById("login-message");
 
-    let authToken = null;
-    let noticeTimeout = null;
+        let authToken = null;
+        let noticeTimeout = null;
 
-    function showNotice(message) {
-        siteNotice.textContent = message;
-        siteNotice.hidden = false;
+        function showNotice(message) {
+            siteNotice.textContent = message;
+            siteNotice.hidden = false;
 
-        clearTimeout(noticeTimeout);
+            clearTimeout(noticeTimeout);
 
-        noticeTimeout = setTimeout(() => {
-            siteNotice.hidden = true;
-        }, 5000);
-    }
-
-    function showAccountView(view) {
-        const showRegister = view === "register";
-
-        loginPanel.hidden = showRegister;
-        registerPanel.hidden = !showRegister;
-
-        showLoginButton.setAttribute(
-            "aria-pressed",
-            String(!showRegister)
-        );
-
-        showRegisterButton.setAttribute(
-            "aria-pressed",
-            String(showRegister)
-        );
-    }
-
-    function updateSessionUI(user = null) {
-        if (user) {
-            sessionLink.textContent = "Logged in as";
-            sessionLink.removeAttribute("href");
-
-            sessionEmail.textContent = user.email;
-            accountEmail.textContent = user.email;
-
-            logoutButton.hidden = false;
-
-            accountSwitcher.hidden = true;
-            loginPanel.hidden = true;
-            registerPanel.hidden = true;
-            accountLoggedIn.hidden = false;
-
-        } else {
-            sessionLink.textContent = "Not logged in";
-            sessionLink.href = "#login";
-
-            sessionEmail.textContent = "";
-            accountEmail.textContent = "";
-
-            logoutButton.hidden = true;
-
-            accountSwitcher.hidden = false;
-            accountLoggedIn.hidden = true;
-
-            showAccountView("login");
-        }
-    }
-
-    function showLoginError(message) {
-        loginMessage.replaceChildren();
-        loginMessage.textContent = message;
-
-        if (message.toLowerCase().includes("verify your email")) {
-            loginMessage.appendChild(document.createElement("br"));
-
-            const resendLink = document.createElement("a");
-            resendLink.href = "resend.html";
-            resendLink.target = "_blank";
-            resendLink.rel = "noopener noreferrer";
-            resendLink.textContent = "Resend verification email";
-
-            loginMessage.appendChild(resendLink);
+            noticeTimeout = setTimeout(() => {
+                siteNotice.hidden = true;
+            }, 5000);
         }
 
-        showNotice(message);
-    }
+        function showAccountView(view) {
+            const showRegister = view === "register";
 
-    async function checkBackend() {
-        try {
-            const response = await fetch(`${BACKEND_URL}/health`);
+            loginPanel.hidden = showRegister;
+            registerPanel.hidden = !showRegister;
 
-            if (!response.ok) {
-                throw new Error("Backend unavailable");
-            }
+            showLoginButton.setAttribute(
+                "aria-pressed",
+                String(!showRegister)
+            );
 
-            const data = await response.json();
-            console.log("GrowDrops backend:", data);
-
-        } catch (error) {
-            console.error(
-                "Could not connect to GrowDrops backend:",
-                error
+            showRegisterButton.setAttribute(
+                "aria-pressed",
+                String(showRegister)
             );
         }
-    }
 
-    showLoginButton.addEventListener("click", () => {
-        showAccountView("login");
-    });
+        function updateSessionUI(user = null) {
+            document.body.classList.toggle("logged-in", Boolean(user));
 
-    showRegisterButton.addEventListener("click", () => {
-        showAccountView("register");
-    });
+            if (user) {
+                sessionLink.textContent = "Logged in as";
+                sessionLink.removeAttribute("href");
 
-    document.querySelectorAll("[data-account-view]").forEach((link) => {
-        link.addEventListener("click", () => {
-            const view = link.dataset.accountView;
-            showAccountView(view);
-        });
-    });
+                sessionEmail.textContent = user.email;
+                accountEmail.textContent = user.email;
 
-    registerForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
+                logoutButton.hidden = false;
 
-        const submitButton = registerForm.querySelector(
-            'button[type="submit"]'
-        );
+                accountSwitcher.hidden = true;
+                loginPanel.hidden = true;
+                registerPanel.hidden = true;
+                accountLoggedIn.hidden = false;
 
-        const email =
-            document.getElementById("register-email").value.trim();
+            } else {
+                sessionLink.textContent = "Not logged in";
+                sessionLink.href = "#login-panel";
 
-        const password =
-            document.getElementById("register-password").value;
+                sessionEmail.textContent = "";
+                accountEmail.textContent = "";
 
-        submitButton.disabled = true;
-        submitButton.textContent = "Creating account...";
-        registerMessage.textContent = "Creating your account...";
+                logoutButton.hidden = true;
 
-        try {
-            const response = await fetch(`${BACKEND_URL}/register`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ email, password })
-            });
+                accountSwitcher.hidden = false;
+                accountLoggedIn.hidden = true;
 
-            const data = await response.json();
+                showAccountView("login");
+            }
+        }
+        function showLoginError(message) {
+            loginMessage.replaceChildren();
+            loginMessage.textContent = message;
 
-            if (!response.ok) {
-                throw new Error(data.error || "Registration failed");
+            if (message.toLowerCase().includes("verify your email")) {
+                loginMessage.appendChild(document.createElement("br"));
+
+                const resendLink = document.createElement("a");
+                resendLink.href = "resend.html";
+                resendLink.target = "_blank";
+                resendLink.rel = "noopener noreferrer";
+                resendLink.textContent = "Resend verification email";
+
+                loginMessage.appendChild(resendLink);
             }
 
-            const successMessage =
-                `${data.message} If you don't see the verification email, ` +
-                "please check your Spam or Promotions folder.";
-
-            registerMessage.textContent = successMessage;
-            registerForm.reset();
-
-            showNotice(successMessage);
-
-        } catch (error) {
-            registerMessage.textContent = error.message;
-            showNotice(error.message);
-
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Create Account";
+            showNotice(message);
         }
-    });
 
-    loginForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
+        async function checkBackend() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/health`);
 
-        const submitButton = loginForm.querySelector(
-            'button[type="submit"]'
-        );
+                if (!response.ok) {
+                    throw new Error("Backend unavailable");
+                }
 
-        const email =
-            document.getElementById("login-email").value.trim();
+                const data = await response.json();
+                console.log("GrowDrops backend:", data);
 
-        const password =
-            document.getElementById("login-password").value;
-
-        submitButton.disabled = true;
-        submitButton.textContent = "Logging in...";
-        loginMessage.textContent = "Logging in...";
-
-        try {
-            const response = await fetch(`${BACKEND_URL}/login`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ email, password })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || "Login failed");
+            } catch (error) {
+                console.error(
+                    "Could not connect to GrowDrops backend:",
+                    error
+                );
             }
-
-            authToken = data.token;
-
-            const sessionData = await checkSession();
-
-            updateSessionUI(sessionData.user);
-
-            loginMessage.textContent = "Login successful.";
-            loginForm.reset();
-
-            showNotice("Login successful.");
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        } catch (error) {
-            authToken = null;
-            updateSessionUI();
-            showLoginError(error.message);
-
-        } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Log In";
-        }
-    });
-
-    async function checkSession() {
-        if (!authToken) {
-            throw new Error("No active session.");
         }
 
-        const response = await fetch(`${BACKEND_URL}/me`, {
-            headers: {
-                "Authorization": `Bearer ${authToken}`
-            }
+        showLoginButton.addEventListener("click", () => {
+            showAccountView("login");
         });
 
-        const data = await response.json();
+        showRegisterButton.addEventListener("click", () => {
+            showAccountView("register");
+        });
 
-        if (!response.ok) {
-            authToken = null;
-            updateSessionUI();
+        document.querySelectorAll("[data-account-view]").forEach((link) => {
+            link.addEventListener("click", () => {
+                const view = link.dataset.accountView;
+                showAccountView(view);
+            });
+        });
 
-            throw new Error(data.error || "Session invalid");
-        }
+        registerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
 
-        console.log("Authenticated user:", data);
+            const submitButton = registerForm.querySelector(
+                'button[type="submit"]'
+            );
 
-        return data;
-    }
+            const email =
+                document.getElementById("register-email").value.trim();
 
-    logoutButton.addEventListener("click", async () => {
-        if (!authToken) {
-            updateSessionUI();
-            return;
-        }
+            const password =
+                document.getElementById("register-password").value;
 
-        logoutButton.disabled = true;
-        logoutButton.textContent = "Logging out...";
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating account...";
+            registerMessage.textContent = "Creating your account...";
 
-        try {
-            const response = await fetch(`${BACKEND_URL}/logout`, {
-                method: "POST",
+            try {
+                const response = await fetch(`${BACKEND_URL}/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Registration failed");
+                }
+
+                const successMessage =
+                    `${data.message} If you don't see the verification email, ` +
+                    "please check your Spam or Promotions folder.";
+
+                registerMessage.textContent = successMessage;
+                registerForm.reset();
+
+                showNotice(successMessage);
+
+            } catch (error) {
+                registerMessage.textContent = error.message;
+                showNotice(error.message);
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Create Account";
+            }
+        });
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const submitButton = loginForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            const email =
+                document.getElementById("login-email").value.trim();
+
+            const password =
+                document.getElementById("login-password").value;
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Logging in...";
+            loginMessage.textContent = "Logging in...";
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Login failed");
+                }
+
+                authToken = data.token;
+
+                const sessionData = await checkSession();
+
+                updateSessionUI(sessionData.user);
+
+                loginMessage.textContent = "Login successful.";
+                loginForm.reset();
+
+                showNotice("Login successful.");
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+                authToken = null;
+                updateSessionUI();
+                showLoginError(error.message);
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Log In";
+            }
+        });
+
+        async function checkSession() {
+            if (!authToken) {
+                throw new Error("No active session.");
+            }
+
+            const response = await fetch(`${BACKEND_URL}/me`, {
                 headers: {
                     "Authorization": `Bearer ${authToken}`
                 }
@@ -1091,35 +985,67 @@
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.error || "Could not log out");
+                authToken = null;
+                updateSessionUI();
+
+                throw new Error(data.error || "Session invalid");
             }
 
-            authToken = null;
-            updateSessionUI();
+            console.log("Authenticated user:", data);
 
-            loginMessage.textContent =
-                "You have logged out successfully.";
-
-            showNotice("You have logged out successfully.");
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        } catch (error) {
-            loginMessage.textContent = error.message;
-            showNotice(error.message);
-
-        } finally {
-            logoutButton.disabled = false;
-            logoutButton.textContent = "Log Out";
+            return data;
         }
-    });
 
-    updateSessionUI();
-    checkBackend();
-</script>
+        logoutButton.addEventListener("click", async () => {
+            if (!authToken) {
+                updateSessionUI();
+                return;
+            }
+
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Logging out...";
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/logout`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not log out");
+                }
+
+                authToken = null;
+                updateSessionUI();
+
+                loginMessage.textContent =
+                    "You have logged out successfully.";
+
+                showNotice("You have logged out successfully.");
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+                loginMessage.textContent = error.message;
+                showNotice(error.message);
+
+            } finally {
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Log Out";
+            }
+        });
+
+        updateSessionUI();
+        checkBackend();
+    </script>
 
 </body>
+
 </html>
