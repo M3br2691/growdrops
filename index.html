@@ -62,6 +62,36 @@
             color: #80d69b;
         }
 
+        .session-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #b5c8bb;
+        }
+
+        .session-email {
+            color: #80d69b;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-button {
+            background: transparent;
+            border: 1px solid #80d69b;
+            color: #80d69b;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .logout-button:hover {
+            background: #80d69b;
+            color: #102019;
+        }
+
         .hero {
             max-width: 1000px;
             margin: 0 auto;
@@ -215,6 +245,7 @@
             color: #82988a;
             font-size: 13px;
         }
+
         .claim-form {
             max-width: 500px;
             margin: 30px auto 0;
@@ -257,7 +288,8 @@
             text-align: center;
             margin-top: 15px;
         }
-         .auth-box {
+
+        .auth-box {
             max-width: 500px;
             margin: 40px auto 0;
             padding: 30px;
@@ -307,6 +339,7 @@
             margin-top: 15px;
             color: #b5c8bb;
         }
+
         @media (max-width: 700px) {
             header {
                 flex-direction: column;
@@ -316,6 +349,10 @@
             nav {
                 justify-content: center;
                 gap: 16px;
+            }
+
+            .session-status {
+                justify-content: center;
             }
 
             .hero {
@@ -345,6 +382,19 @@
             <a href="#why-growdrops">Why GrowDrops</a>
             <a href="#faucet">Faucet</a>
         </nav>
+
+        <div class="session-status" aria-live="polite">
+            <span id="session-label">Not logged in</span>
+            <span class="session-email" id="session-email"></span>
+            <button
+                class="logout-button"
+                id="logout-button"
+                type="button"
+                hidden
+            >
+                Log Out
+            </button>
+        </div>
     </header>
 
     <main>
@@ -436,7 +486,7 @@
             </div>
         </section>
 
-                <section class="section section-dark" id="account">
+        <section class="section section-dark" id="account">
             <h2>Your GrowDrops Account</h2>
 
             <p class="section-intro">
@@ -505,32 +555,33 @@
                 </form>
             </div>
         </section>
+
         <section class="section section-dark" id="faucet">
             <div class="faucet-box">
                 <h2>The GrowDrops Faucet</h2>
 
                 <span class="status">Coming soon</span>
 
-<form class="claim-form">
-    <label for="wallet">Your FaucetPay email or wallet address</label>
+                <form class="claim-form">
+                    <label for="wallet">Your FaucetPay email or wallet address</label>
 
-    <input
-        type="text"
-        id="wallet"
-        name="wallet"
-        placeholder="Enter your FaucetPay address"
-        autocomplete="off"
-        disabled
-    >
+                    <input
+                        type="text"
+                        id="wallet"
+                        name="wallet"
+                        placeholder="Enter your FaucetPay address"
+                        autocomplete="off"
+                        disabled
+                    >
 
-    <button class="button claim-button" type="button" disabled>
-        Claim Now
-    </button>
+                    <button class="button claim-button" type="button" disabled>
+                        Claim Now
+                    </button>
 
-    <p class="claim-note">
-        The claim system is currently under development.
-    </p>
-</form>
+                    <p class="claim-note">
+                        The claim system is currently under development.
+                    </p>
+                </form>
             </div>
         </section>
     </main>
@@ -539,8 +590,28 @@
         <p>© 2026 GrowDrops. All rights reserved.</p>
         <p>Small rewards. Big steps.</p>
     </footer>
+
 <script>
-    const BACKEND_URL = "https://growdrops-backend.mariaeugebrb.workers.dev";
+    const BACKEND_URL =
+        "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+    const sessionLabel = document.getElementById("session-label");
+    const sessionEmail = document.getElementById("session-email");
+    const logoutButton = document.getElementById("logout-button");
+
+    let authToken = null;
+
+    function updateSessionUI(user = null) {
+        if (user) {
+            sessionLabel.textContent = "Logged in as";
+            sessionEmail.textContent = user.email;
+            logoutButton.hidden = false;
+        } else {
+            sessionLabel.textContent = "Not logged in";
+            sessionEmail.textContent = "";
+            logoutButton.hidden = true;
+        }
+    }
 
     async function checkBackend() {
         try {
@@ -557,6 +628,7 @@
             console.error("Could not connect to GrowDrops backend:", error);
         }
     }
+
     const registerForm = document.getElementById("register-form");
 
     registerForm.addEventListener("submit", async (event) => {
@@ -590,9 +662,8 @@
             message.textContent = error.message;
         }
     });
-    const loginForm = document.getElementById("login-form");
 
-    let authToken = null;
+    const loginForm = document.getElementById("login-form");
 
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -619,15 +690,20 @@
             }
 
             authToken = data.token;
-            await checkSession();
-            message.textContent = "Login successful.";
 
+            const sessionData = await checkSession();
+
+            updateSessionUI(sessionData.user);
+
+            message.textContent = "Login successful.";
             loginForm.reset();
 
         } catch (error) {
             message.textContent = error.message;
+            updateSessionUI();
         }
     });
+
     async function checkSession() {
         if (!authToken) {
             throw new Error("No active session.");
@@ -643,6 +719,7 @@
 
         if (!response.ok) {
             authToken = null;
+            updateSessionUI();
             throw new Error(data.error || "Session invalid");
         }
 
@@ -650,7 +727,48 @@
 
         return data;
     }
+
+    logoutButton.addEventListener("click", async () => {
+        if (!authToken) {
+            updateSessionUI();
+            return;
+        }
+
+        logoutButton.disabled = true;
+        logoutButton.textContent = "Logging out...";
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/logout`, {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${authToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not log out");
+            }
+
+            authToken = null;
+            updateSessionUI();
+
+            document.getElementById("login-message").textContent =
+                "You have logged out successfully.";
+
+        } catch (error) {
+            document.getElementById("login-message").textContent =
+                error.message;
+
+        } finally {
+            logoutButton.disabled = false;
+            logoutButton.textContent = "Log Out";
+        }
+    });
+
     checkBackend();
 </script>
+
 </body>
 </html>
