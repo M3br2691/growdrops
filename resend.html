@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resend Verification - GrowDrops</title>
+</head>
+<body>
+  <h1>GrowDrops</h1>
+  <h2>Resend verification email</h2>
+
+  <p>Enter the email address used to create your account.</p>
+
+  <form id="resend-form">
+    <label for="email">Email address:</label>
+    <input
+      type="email"
+      id="email"
+      required
+      autocomplete="email"
+    >
+    <button type="submit">Send verification email</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const BACKEND_URL =
+      "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+    const form = document.getElementById("resend-form");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+
+      message.textContent = "Sending request...";
+
+      try {
+        const response = await fetch(
+          `${BACKEND_URL}/resend-verification`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          message.textContent =
+            data.error || "Could not send the request.";
+          return;
+        }
+
+        message.textContent =
+          "If the account requires verification, an email will be sent.";
+
+      } catch (error) {
+        console.error("Resend error:", error);
+        message.textContent =
+          "Could not connect to the server. Please try again later.";
+      }
+    });
+  </script>
+</body>
+</html>
