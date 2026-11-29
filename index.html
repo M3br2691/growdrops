@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,12 +102,10 @@
             cursor: wait;
         }
 
+        /* Notification appears below the header, not over it. */
         .site-notice {
-            position: fixed;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
             width: min(90%, 600px);
+            margin: 14px auto 0;
             padding: 14px 20px;
             border: 1px solid #80d69b;
             border-radius: 8px;
@@ -116,8 +113,7 @@
             color: #f2f7f3;
             text-align: center;
             font-size: 14px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
-            z-index: 1000;
+            overflow-wrap: anywhere;
         }
 
         .site-notice[hidden] {
@@ -165,10 +161,45 @@
             font-weight: bold;
             font-size: 15px;
             transition: background 0.2s;
+            border: none;
+            cursor: pointer;
+            text-align: center;
         }
 
         .button:hover {
             background: #a1e9b5;
+        }
+
+        .button-secondary {
+            display: inline-block;
+            background: transparent;
+            color: #80d69b;
+            border: 1px solid #80d69b;
+            padding: 13px 27px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .button-secondary:hover {
+            background: #1c3027;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .hero-info-link {
+            display: block;
+            margin-top: 22px;
+            color: #b5c8bb;
+            font-size: 14px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         .section {
@@ -235,9 +266,36 @@
             font-size: 18px;
         }
 
-        .auth-box {
+        .account-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto 25px;
+            flex-wrap: wrap;
+        }
+
+        .account-switch-button {
+            background: transparent;
+            border: 1px solid #42634f;
+            color: #c4d4c9;
+            padding: 11px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .account-switch-button[aria-pressed="true"] {
+            background: #80d69b;
+            border-color: #80d69b;
+            color: #102019;
+        }
+
+        .auth-box,
+        .account-logged-in {
             max-width: 500px;
-            margin: 40px auto 0;
+            margin: 0 auto;
             padding: 30px;
             background: #1a2b22;
             border: 1px solid #42634f;
@@ -245,21 +303,26 @@
             text-align: left;
         }
 
-        .auth-box h2 {
-            text-align: center;
-            margin-bottom: 20px;
+        .auth-box[hidden],
+        .account-logged-in[hidden] {
+            display: none;
         }
 
-        .auth-form label,
-        .claim-form label {
+        .auth-box h3,
+        .account-logged-in h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 23px;
+        }
+
+        .auth-form label {
             display: block;
             color: #d4e6d9;
             margin-bottom: 8px;
             font-size: 14px;
         }
 
-        .auth-form input,
-        .claim-form input {
+        .auth-form input {
             width: 100%;
             padding: 14px;
             border: 1px solid #42634f;
@@ -270,16 +333,12 @@
             margin-bottom: 18px;
         }
 
-        .auth-form input:focus,
-        .claim-form input:focus {
+        .auth-form input:focus {
             outline: 2px solid #80d69b;
         }
 
         .auth-button {
             width: 100%;
-            border: none;
-            cursor: pointer;
-            font-family: inherit;
         }
 
         .auth-message {
@@ -290,23 +349,32 @@
             overflow-wrap: anywhere;
         }
 
-        .auth-message a {
+        .auth-message a,
+        .verification-help a {
             color: #80d69b;
             text-decoration: underline;
             text-underline-offset: 3px;
         }
 
-        .resend-help {
+        .verification-help {
             margin-top: 18px;
             text-align: center;
             color: #b5c8bb;
             font-size: 13px;
         }
 
-        .resend-help a {
+        .account-logged-in {
+            text-align: center;
+        }
+
+        .account-logged-in p {
+            color: #b5c8bb;
+            margin-bottom: 12px;
+        }
+
+        .account-logged-in strong {
             color: #80d69b;
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            overflow-wrap: anywhere;
         }
 
         .faucet-box {
@@ -339,12 +407,28 @@
             text-align: left;
         }
 
+        .claim-form label {
+            display: block;
+            color: #d4e6d9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .claim-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
         .claim-button {
             width: 100%;
-            border: none;
             cursor: not-allowed;
             opacity: 0.65;
-            font-family: inherit;
         }
 
         .claim-note {
@@ -389,19 +473,16 @@
             .section {
                 padding: 60px 22px;
             }
+
+            .auth-box,
+            .account-logged-in {
+                padding: 24px 20px;
+            }
         }
     </style>
 </head>
 
 <body>
-
-    <div
-        class="site-notice"
-        id="site-notice"
-        role="status"
-        aria-live="polite"
-        hidden
-    ></div>
 
     <header>
         <div class="logo">GrowDrops</div>
@@ -418,7 +499,7 @@
             <a
                 class="session-link"
                 id="session-link"
-                href="#account"
+                href="#login"
             >Not logged in</a>
 
             <span
@@ -437,6 +518,14 @@
         </div>
     </header>
 
+    <div
+        class="site-notice"
+        id="site-notice"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
     <main>
         <section class="hero" id="home">
             <p class="welcome">Welcome to GrowDrops</p>
@@ -451,7 +540,25 @@
                 Every small step is part of something bigger.
             </p>
 
-            <a class="button" href="#how-it-works">
+            <div class="hero-actions">
+                <a
+                    class="button"
+                    href="#account"
+                    data-account-view="register"
+                >
+                    Create Account
+                </a>
+
+                <a
+                    class="button-secondary"
+                    href="#login"
+                    data-account-view="login"
+                >
+                    Log In
+                </a>
+            </div>
+
+            <a class="hero-info-link" href="#how-it-works">
                 Discover how it works
             </a>
         </section>
@@ -530,11 +637,76 @@
             <h2>Your GrowDrops Account</h2>
 
             <p class="section-intro">
-                Create an account or log in to continue.
+                Log in if you already have an account,
+                or create a new one to get started.
             </p>
 
-            <div class="auth-box">
-                <h2>Create an Account</h2>
+            <div class="account-switcher" id="account-switcher">
+                <button
+                    class="account-switch-button"
+                    id="show-login"
+                    type="button"
+                    aria-pressed="true"
+                >
+                    Log In
+                </button>
+
+                <button
+                    class="account-switch-button"
+                    id="show-register"
+                    type="button"
+                    aria-pressed="false"
+                >
+                    Create Account
+                </button>
+            </div>
+
+            <div class="auth-box" id="login-panel">
+                <h3>Log In</h3>
+
+                <form class="auth-form" id="login-form">
+                    <label for="login-email">Email address</label>
+                    <input
+                        type="email"
+                        id="login-email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button class="button auth-button" type="submit">
+                        Log In
+                    </button>
+
+                    <p
+                        class="auth-message"
+                        id="login-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                    <p class="verification-help">
+                        Didn't receive your verification email?
+                        <a
+                            href="resend.html"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >Resend it here.</a>
+                    </p>
+                </form>
+            </div>
+
+            <div class="auth-box" id="register-panel" hidden>
+                <h3>Create an Account</h3>
 
                 <form class="auth-form" id="register-form">
                     <label for="register-email">Email address</label>
@@ -567,47 +739,20 @@
                         role="status"
                         aria-live="polite"
                     ></p>
+
+                    <p class="verification-help">
+                        After registering, check your inbox.
+                        If you don't see the email, check your
+                        Spam or Promotions folder.
+                    </p>
                 </form>
             </div>
 
-            <div class="auth-box">
-                <h2>Log In</h2>
-
-                <form class="auth-form" id="login-form">
-                    <label for="login-email">Email address</label>
-                    <input
-                        type="email"
-                        id="login-email"
-                        name="email"
-                        autocomplete="email"
-                        required
-                    >
-
-                    <label for="login-password">Password</label>
-                    <input
-                        type="password"
-                        id="login-password"
-                        name="password"
-                        autocomplete="current-password"
-                        required
-                    >
-
-                    <button class="button auth-button" type="submit">
-                        Log In
-                    </button>
-
-                    <p
-                        class="auth-message"
-                        id="login-message"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
-
-                    <p class="resend-help">
-                        Didn't receive your verification email?
-                        <a href="resend.html">Resend it here.</a>
-                    </p>
-                </form>
+            <div class="account-logged-in" id="account-logged-in" hidden>
+                <h3>You're logged in</h3>
+                <p>Your account:</p>
+                <p><strong id="account-email"></strong></p>
+                <p>You can continue exploring GrowDrops.</p>
             </div>
         </section>
 
@@ -659,9 +804,18 @@
     const registerForm = document.getElementById("register-form");
     const loginForm = document.getElementById("login-form");
 
+    const registerPanel = document.getElementById("register-panel");
+    const loginPanel = document.getElementById("login-panel");
+    const accountSwitcher = document.getElementById("account-switcher");
+    const accountLoggedIn = document.getElementById("account-logged-in");
+
+    const showLoginButton = document.getElementById("show-login");
+    const showRegisterButton = document.getElementById("show-register");
+
     const sessionLink = document.getElementById("session-link");
     const sessionEmail = document.getElementById("session-email");
     const logoutButton = document.getElementById("logout-button");
+    const accountEmail = document.getElementById("account-email");
 
     const siteNotice = document.getElementById("site-notice");
     const registerMessage = document.getElementById("register-message");
@@ -678,7 +832,24 @@
 
         noticeTimeout = setTimeout(() => {
             siteNotice.hidden = true;
-        }, 8000);
+        }, 5000);
+    }
+
+    function showAccountView(view) {
+        const showRegister = view === "register";
+
+        loginPanel.hidden = showRegister;
+        registerPanel.hidden = !showRegister;
+
+        showLoginButton.setAttribute(
+            "aria-pressed",
+            String(!showRegister)
+        );
+
+        showRegisterButton.setAttribute(
+            "aria-pressed",
+            String(showRegister)
+        );
     }
 
     function updateSessionUI(user = null) {
@@ -687,26 +858,42 @@
             sessionLink.removeAttribute("href");
 
             sessionEmail.textContent = user.email;
+            accountEmail.textContent = user.email;
+
             logoutButton.hidden = false;
+
+            accountSwitcher.hidden = true;
+            loginPanel.hidden = true;
+            registerPanel.hidden = true;
+            accountLoggedIn.hidden = false;
+
         } else {
             sessionLink.textContent = "Not logged in";
-            sessionLink.href = "#account";
+            sessionLink.href = "#login";
 
             sessionEmail.textContent = "";
+            accountEmail.textContent = "";
+
             logoutButton.hidden = true;
+
+            accountSwitcher.hidden = false;
+            accountLoggedIn.hidden = true;
+
+            showAccountView("login");
         }
     }
 
     function showLoginError(message) {
+        loginMessage.replaceChildren();
         loginMessage.textContent = message;
 
-        if (
-            message.toLowerCase().includes("verify your email")
-        ) {
+        if (message.toLowerCase().includes("verify your email")) {
             loginMessage.appendChild(document.createElement("br"));
 
             const resendLink = document.createElement("a");
             resendLink.href = "resend.html";
+            resendLink.target = "_blank";
+            resendLink.rel = "noopener noreferrer";
             resendLink.textContent = "Resend verification email";
 
             loginMessage.appendChild(resendLink);
@@ -734,8 +921,27 @@
         }
     }
 
+    showLoginButton.addEventListener("click", () => {
+        showAccountView("login");
+    });
+
+    showRegisterButton.addEventListener("click", () => {
+        showAccountView("register");
+    });
+
+    document.querySelectorAll("[data-account-view]").forEach((link) => {
+        link.addEventListener("click", () => {
+            const view = link.dataset.accountView;
+            showAccountView(view);
+        });
+    });
+
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+
+        const submitButton = registerForm.querySelector(
+            'button[type="submit"]'
+        );
 
         const email =
             document.getElementById("register-email").value.trim();
@@ -743,6 +949,8 @@
         const password =
             document.getElementById("register-password").value;
 
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating account...";
         registerMessage.textContent = "Creating your account...";
 
         try {
@@ -760,19 +968,31 @@
                 throw new Error(data.error || "Registration failed");
             }
 
-            registerMessage.textContent = data.message;
+            const successMessage =
+                `${data.message} If you don't see the verification email, ` +
+                "please check your Spam or Promotions folder.";
+
+            registerMessage.textContent = successMessage;
             registerForm.reset();
 
-            showNotice(data.message);
+            showNotice(successMessage);
 
         } catch (error) {
             registerMessage.textContent = error.message;
             showNotice(error.message);
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Account";
         }
     });
 
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+
+        const submitButton = loginForm.querySelector(
+            'button[type="submit"]'
+        );
 
         const email =
             document.getElementById("login-email").value.trim();
@@ -780,6 +1000,8 @@
         const password =
             document.getElementById("login-password").value;
 
+        submitButton.disabled = true;
+        submitButton.textContent = "Logging in...";
         loginMessage.textContent = "Logging in...";
 
         try {
@@ -817,6 +1039,10 @@
             authToken = null;
             updateSessionUI();
             showLoginError(error.message);
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Log In";
         }
     });
 
@@ -891,6 +1117,7 @@
         }
     });
 
+    updateSessionUI();
     checkBackend();
 </script>
 
