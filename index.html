@@ -746,7 +746,7 @@
         const registerMessage = document.getElementById("register-message");
         const loginMessage = document.getElementById("login-message");
 
-        let authToken = null;
+       let authToken = sessionStorage.getItem("growdropsToken");
         let noticeTimeout = null;
 
         function showNotice(message) {
@@ -963,8 +963,9 @@
                 });
 
             } catch (error) {
-                authToken = null;
-                updateSessionUI();
+authToken = null;
+sessionStorage.removeItem("growdropsToken");
+updateSessionUI();
                 showLoginError(error.message);
 
             } finally {
@@ -988,8 +989,9 @@
 
             if (!response.ok) {
                 authToken = null;
+                sessionStorage.removeItem("growdropsToken");
                 updateSessionUI();
-
+            
                 throw new Error(data.error || "Session invalid");
             }
 
@@ -1022,6 +1024,7 @@
                 }
 
                 authToken = null;
+                sessionStorage.removeItem("growdropsToken");
                 updateSessionUI();
 
                 loginMessage.textContent =
@@ -1044,8 +1047,24 @@
             }
         });
 
+        async function restoreSession() {
+    if (!authToken) {
         updateSessionUI();
-        checkBackend();
+        return;
+    }
+
+    try {
+        const sessionData = await checkSession();
+        updateSessionUI(sessionData.user);
+    } catch (error) {
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        updateSessionUI();
+    }
+}
+
+restoreSession();
+checkBackend();
     </script>
 
 </body>
