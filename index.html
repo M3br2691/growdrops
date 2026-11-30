@@ -387,6 +387,110 @@
             overflow-wrap: anywhere;
         }
 
+
+        .user-dashboard {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .dashboard-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 26px 0;
+        }
+
+        .dashboard-tab {
+            padding: 11px 18px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #c4d4c9;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .dashboard-tab[aria-selected="true"] {
+            background: #80d69b;
+            border-color: #80d69b;
+            color: #102019;
+            font-weight: bold;
+        }
+
+        .dashboard-panel {
+            padding: 26px;
+            border: 1px solid #345344;
+            border-radius: 12px;
+            background: #1c3027;
+        }
+
+        .dashboard-panel[hidden] {
+            display: none;
+        }
+
+        .dashboard-panel h3 {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-muted {
+            color: #b5c8bb;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin: 22px 0;
+        }
+
+        .dashboard-card {
+            padding: 18px;
+            border: 1px solid #42634f;
+            border-radius: 9px;
+            background: #15241e;
+        }
+
+        .dashboard-card span {
+            display: block;
+            color: #b5c8bb;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card strong {
+            color: #80d69b;
+            font-size: 20px;
+        }
+
+        .dashboard-empty {
+            margin-top: 18px;
+            padding: 20px;
+            border: 1px dashed #42634f;
+            border-radius: 8px;
+            color: #b5c8bb;
+        }
+
+        .dashboard-action {
+            display: inline-block;
+            margin-top: 18px;
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-panel {
+                padding: 20px;
+            }
+        }
+
         .faucet-box {
             max-width: 700px;
             margin: 0 auto;
@@ -684,10 +788,47 @@
             </div>
 
             <div class="account-logged-in" id="account-logged-in" hidden>
-                <h3>You're logged in</h3>
-                <p>Your account:</p>
-                <p><strong id="account-email"></strong></p>
-                <p>You can continue exploring GrowDrops.</p>
+                <h3>My GrowDrops Dashboard</h3>
+                <p>Signed in as <strong id="account-email"></strong></p>
+
+                <div class="user-dashboard">
+                    <div class="dashboard-nav" role="tablist" aria-label="Account sections">
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="my-account" aria-selected="true">My Account</button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="ptc" aria-selected="false">PTC</button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="advertise" aria-selected="false">Advertise Here</button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="faucet" aria-selected="false">Faucet</button>
+                    </div>
+
+                    <section class="dashboard-panel" data-dashboard-panel="my-account" role="tabpanel">
+                        <h3>Account Overview</h3>
+                        <p class="dashboard-muted">Your balances and account activity will appear here when the account data service is connected.</p>
+                        <div class="dashboard-grid">
+                            <article class="dashboard-card"><span>Available Balance</span><strong>—</strong></article>
+                            <article class="dashboard-card"><span>PTC Visits</span><strong>—</strong></article>
+                            <article class="dashboard-card"><span>Rewards Earned</span><strong>—</strong></article>
+                        </div>
+                        <h3>Recent Activity</h3>
+                        <div class="dashboard-empty">No account activity to display yet.</div>
+                    </section>
+
+                    <section class="dashboard-panel" data-dashboard-panel="ptc" role="tabpanel" hidden>
+                        <h3>Paid To Click</h3>
+                        <p class="dashboard-muted">View available advertisements and earn rewards by visiting them.</p>
+                        <div class="dashboard-empty">No PTC ads are available yet.</div>
+                    </section>
+
+                    <section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
+                        <h3>Advertise on GrowDrops</h3>
+                        <p class="dashboard-muted">Create an advertising campaign and introduce your website to GrowDrops users.</p>
+                        <div class="dashboard-empty">The advertiser area is coming soon.</div>
+                    </section>
+
+                    <section class="dashboard-panel" data-dashboard-panel="faucet" role="tabpanel" hidden>
+                        <h3>GrowDrops Faucet</h3>
+                        <p class="dashboard-muted">The faucet is being prepared. The claim system is not active yet.</p>
+                        <a class="dashboard-action" href="#faucet">Go to Faucet section</a>
+                    </section>
+                </div>
             </div>
         </section>
 
@@ -777,6 +918,23 @@
             );
         }
 
+        function showDashboardTab(tabName) {
+            document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
+                const selected = button.dataset.dashboardTab === tabName;
+                button.setAttribute("aria-selected", String(selected));
+            });
+
+            document.querySelectorAll("[data-dashboard-panel]").forEach((panel) => {
+                panel.hidden = panel.dataset.dashboardPanel !== tabName;
+            });
+        }
+
+        document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
+            button.addEventListener("click", () => {
+                showDashboardTab(button.dataset.dashboardTab);
+            });
+        });
+
         function updateSessionUI(user = null) {
             document.body.classList.toggle("logged-in", Boolean(user));
 
@@ -793,6 +951,7 @@
                 loginPanel.hidden = true;
                 registerPanel.hidden = true;
                 accountLoggedIn.hidden = false;
+                showDashboardTab("my-account");
 
             } else {
                 sessionLink.textContent = "Not logged in";
