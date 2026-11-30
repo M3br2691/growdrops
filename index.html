@@ -946,6 +946,7 @@
                 }
 
                 authToken = data.token;
+                sessionStorage.setItem("growdropsToken", authToken);
 
                 const sessionData = await checkSession();
 
