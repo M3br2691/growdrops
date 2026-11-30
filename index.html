@@ -593,6 +593,211 @@
                 padding: 24px 20px;
             }
         }
+
+        /* Logged-in experience: a dedicated dashboard instead of the public landing page. */
+        body.logged-in .hero,
+        body.logged-in #how-it-works,
+        body.logged-in #why-growdrops,
+        body.logged-in #faucet,
+        body.logged-in footer {
+            display: none;
+        }
+
+        body.logged-in header nav a:not(#admin-nav-link) {
+            display: none;
+        }
+
+        body.logged-in #account {
+            min-height: calc(100vh - 90px);
+            padding: 54px 7% 80px;
+            text-align: left;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(128, 214, 155, 0.10), transparent 42%),
+                #101b18;
+        }
+
+        body.logged-in #account > h2 {
+            max-width: 1120px;
+            margin: 0 auto 8px;
+            text-align: left;
+            font-size: clamp(30px, 4vw, 42px);
+        }
+
+        body.logged-in #account > .section-intro {
+            max-width: 1120px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+
+        body.logged-in .account-logged-in {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            text-align: left;
+        }
+
+        body.logged-in .account-logged-in > h3 {
+            margin: 0 0 5px;
+            text-align: left;
+            color: #80d69b;
+            font-size: 15px;
+            font-weight: normal;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        body.logged-in .account-logged-in > p {
+            margin-bottom: 24px;
+            color: #b5c8bb;
+            text-align: left;
+        }
+
+        body.logged-in .user-dashboard {
+            max-width: none;
+        }
+
+        body.logged-in .dashboard-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin: 0 0 28px;
+        }
+
+        body.logged-in .dashboard-tab {
+            position: relative;
+            display: flex;
+            min-height: 158px;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 21px;
+            border: 1px solid #345344;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #20382c, #172820);
+            color: #f2f7f3;
+            text-align: left;
+            transition: transform .18s ease, border-color .18s ease, background .18s ease;
+        }
+
+        body.logged-in .dashboard-tab:hover,
+        body.logged-in .dashboard-tab:focus-visible {
+            transform: translateY(-3px);
+            border-color: #80d69b;
+            outline: none;
+        }
+
+        body.logged-in .dashboard-tab[aria-selected="true"] {
+            border-color: #80d69b;
+            background: linear-gradient(145deg, #294b38, #1b3025);
+            color: #f2f7f3;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+        }
+
+        .dashboard-icon {
+            display: grid;
+            width: 49px;
+            height: 49px;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(128, 214, 155, .13);
+            color: #80d69b;
+        }
+
+        .dashboard-icon svg {
+            width: 29px;
+            height: 29px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .dashboard-tab-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .dashboard-tab-copy strong {
+            font-size: 17px;
+        }
+
+        .dashboard-tab-copy small {
+            color: #b5c8bb;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .dashboard-arrow {
+            position: absolute;
+            right: 20px;
+            bottom: 21px;
+            color: #80d69b;
+            font-size: 21px;
+        }
+
+        body.logged-in .dashboard-panel {
+            min-height: 220px;
+            padding: 30px;
+            border: 1px solid #345344;
+            border-radius: 15px;
+            background: #172820;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, .12);
+        }
+
+        body.logged-in .dashboard-panel h3 {
+            margin-bottom: 9px;
+            font-size: 22px;
+        }
+
+        body.logged-in .dashboard-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        body.logged-in .dashboard-card {
+            min-height: 105px;
+            padding: 20px;
+            border-radius: 11px;
+            background: #20382c;
+        }
+
+        body.logged-in .dashboard-empty {
+            background: rgba(16, 27, 24, .45);
+        }
+
+        @media (max-width: 900px) {
+            body.logged-in .dashboard-nav {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            body.logged-in #account {
+                padding: 38px 18px 55px;
+            }
+
+            body.logged-in .dashboard-nav {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            body.logged-in .dashboard-tab {
+                min-height: 125px;
+            }
+
+            body.logged-in .dashboard-panel {
+                padding: 22px 18px;
+            }
+
+            body.logged-in .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
     </style>
 </head>
 
@@ -793,10 +998,34 @@
 
                 <div class="user-dashboard">
                     <div class="dashboard-nav" role="tablist" aria-label="Account sections">
-                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="my-account" aria-selected="true">My Account</button>
-                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="ptc" aria-selected="false">PTC</button>
-                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="advertise" aria-selected="false">Advertise Here</button>
-                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="faucet" aria-selected="false">Faucet</button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="my-account" aria-selected="true">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="5"/><path d="M5 18h38M12 29h9"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>My Account</strong><small>Balance and recent activity</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="ptc" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="27" rx="4"/><path d="m20 15 11 5.5L20 26zM16 41h16M24 34v7"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>PTC</strong><small>View paid-to-click ads</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="advertise" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M7 21h8l21-9v24l-21-9H7zM15 27l4 13h8l-5-16M39 19l5-4M39 29l5 4"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>Advertise Here</strong><small>Promote your website</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="faucet" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M24 5C19 13 10 22 10 30a14 14 0 0 0 28 0C38 22 29 13 24 5z"/><path d="M18 31a6 6 0 0 0 6 6"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>Faucet</strong><small>Claim rewards when available</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
                     </div>
 
                     <section class="dashboard-panel" data-dashboard-panel="my-account" role="tabpanel">
