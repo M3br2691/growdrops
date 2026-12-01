@@ -1035,14 +1035,31 @@ body.logged-in #account > .section-intro {
 
                     <section class="dashboard-panel" data-dashboard-panel="my-account" role="tabpanel">
                         <h3>Account Overview</h3>
-                        <p class="dashboard-muted">Your balances and account activity will appear here when the account data service is connected.</p>
-                        <div class="dashboard-grid">
-                            <article class="dashboard-card"><span>Available Balance</span><strong>—</strong></article>
-                            <article class="dashboard-card"><span>PTC Visits</span><strong>—</strong></article>
-                            <article class="dashboard-card"><span>Rewards Earned</span><strong>—</strong></article>
-                        </div>
-                        <h3>Recent Activity</h3>
-                        <div class="dashboard-empty">No account activity to display yet.</div>
+ 
+<p class="dashboard-muted">Your account information and activity.</p>
+
+<div class="dashboard-grid">
+    <article class="dashboard-card">
+        <span>Available Balance</span>
+        <strong id="dashboard-balance">Loading...</strong>
+    </article>
+
+    <article class="dashboard-card">
+        <span>PTC Visits</span>
+        <strong id="dashboard-ptc-visits">Loading...</strong>
+    </article>
+
+    <article class="dashboard-card">
+        <span>Rewards Earned</span>
+        <strong id="dashboard-rewards">Loading...</strong>
+    </article>
+</div>
+
+<h3>Recent Activity</h3>
+<div class="dashboard-empty" id="dashboard-activity">
+    Loading account activity...
+</div>
+
                     </section>
 
                     <section class="dashboard-panel" data-dashboard-panel="ptc" role="tabpanel" hidden>
@@ -1131,8 +1148,8 @@ body.logged-in #account > .section-intro {
             clearTimeout(noticeTimeout);
 
             noticeTimeout = setTimeout(() => {
-                siteNotice.hidden = true;
-            }, );
+            siteNotice.hidden = true;
+            }, 1000);
         }
 
         function showAccountView(view) {
@@ -1186,6 +1203,7 @@ body.logged-in #account > .section-intro {
                 registerPanel.hidden = true;
                 accountLoggedIn.hidden = false;
                 showDashboardTab("my-account");
+                loadDashboard();
 
             } else {
                 sessionLink.textContent = "Not logged in";
@@ -1392,6 +1410,81 @@ updateSessionUI();
 
             return data;
         }
+        
+async function loadDashboard() {
+    const requestToken = authToken;
+
+    const balanceElement = document.getElementById("dashboard-balance");
+    const visitsElement = document.getElementById("dashboard-ptc-visits");
+    const rewardsElement = document.getElementById("dashboard-rewards");
+    const activityElement = document.getElementById("dashboard-activity");
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/dashboard`, {
+            headers: {
+                "Authorization": `Bearer ${requestToken}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load dashboard");
+        }
+
+        if (requestToken !== authToken) return;
+
+        const dashboard = data.dashboard;
+
+        const formatUsd = (amount) =>
+            `$${(amount / 1000000).toFixed(6)} USD`;
+
+        balanceElement.textContent =
+            formatUsd(dashboard.balanceMicroUsd);
+
+        visitsElement.textContent =
+            dashboard.ptcVisitsCompleted;
+
+        rewardsElement.textContent =
+            formatUsd(dashboard.rewardsEarnedMicroUsd);
+
+        activityElement.replaceChildren();
+
+        if (dashboard.recentActivity.length === 0) {
+            activityElement.textContent =
+                "No account activity to display yet.";
+            return;
+        }
+
+        dashboard.recentActivity.forEach((item) => {
+            const entry = document.createElement("p");
+
+            const description = document.createElement("span");
+            description.textContent =
+                item.description || item.reference_type;
+
+            const amount = document.createElement("strong");
+            const sign = item.entry_type === "credit" ? "+" : "-";
+            amount.textContent = `${sign}${formatUsd(item.amount_micro_usd)}`;
+
+            entry.append(description, document.createTextNode(" — "), amount);
+
+            activityElement.appendChild(entry);
+        });
+
+    } catch (error) {
+        if (requestToken !== authToken) return;
+
+        console.error("Dashboard error:", error);
+
+        balanceElement.textContent = "Unavailable";
+        visitsElement.textContent = "Unavailable";
+        rewardsElement.textContent = "Unavailable";
+        activityElement.textContent =
+            "Could not load account activity.";
+    }
+}
+
 
         logoutButton.addEventListener("click", async () => {
             if (!authToken) {
