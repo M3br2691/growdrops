@@ -1064,8 +1064,16 @@ body.logged-in #account > .section-intro {
 
                     <section class="dashboard-panel" data-dashboard-panel="ptc" role="tabpanel" hidden>
                         <h3>Paid To Click</h3>
-                        <p class="dashboard-muted">View available advertisements and earn rewards by visiting them.</p>
-                        <div class="dashboard-empty">No PTC ads are available yet.</div>
+
+                        <p class="dashboard-muted">
+                            View available advertisements and earn rewards by visiting them.
+                        </p>
+
+                        <div id="ptc-campaign-list">
+                            <div class="dashboard-empty">
+                                Available advertisements will appear here.
+                            </div>
+                        </div>
                     </section>
 
                     <section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
@@ -1181,10 +1189,15 @@ body.logged-in #account > .section-intro {
         }
 
         document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
-            button.addEventListener("click", () => {
-                showDashboardTab(button.dataset.dashboardTab);
-            });
-        });
+    button.addEventListener("click", () => {
+        const tabName = button.dataset.dashboardTab;
+        showDashboardTab(tabName);
+
+        if (tabName === "ptc") {
+            loadPtcCampaigns();
+        }
+    });
+});
 
         function updateSessionUI(user = null) {
             document.body.classList.toggle("logged-in", Boolean(user));
@@ -1237,6 +1250,69 @@ body.logged-in #account > .section-intro {
             }
 
             showNotice(message);
+        }
+
+        async function loadPtcCampaigns() {
+            const campaignList = document.getElementById("ptc-campaign-list");
+
+            if (!authToken) {
+                campaignList.textContent = "Please log in to view available advertisements.";
+                return;
+            }
+
+            campaignList.innerHTML = `
+                <div class="dashboard-empty">
+                    Loading advertisements...
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/ptc/campaigns`, {
+                    headers: {
+                        "Authorization": `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not load advertisements.");
+                }
+
+                campaignList.replaceChildren();
+
+                if (data.campaigns.length === 0) {
+                    const emptyMessage = document.createElement("div");
+                    emptyMessage.className = "dashboard-empty";
+                    emptyMessage.textContent = "No PTC ads are available yet.";
+                    campaignList.appendChild(emptyMessage);
+                    return;
+                }
+
+                data.campaigns.forEach((campaign) => {
+                    const card = document.createElement("article");
+                    card.className = "dashboard-card";
+
+                    const title = document.createElement("h4");
+                    title.textContent = campaign.title;
+
+                    const description = document.createElement("p");
+                    description.textContent = campaign.description || "";
+
+                    const duration = document.createElement("p");
+                    duration.textContent = `Visit duration: ${campaign.visit_seconds} seconds`;
+
+                    const reward = document.createElement("p");
+                    reward.textContent =
+                        `Reward: $${(campaign.reward_per_visit_micro_usd / 1000000).toFixed(6)} USD`;
+
+                    card.append(title, description, duration, reward);
+                    campaignList.appendChild(card);
+                });
+
+            } catch (error) {
+                campaignList.textContent = error.message;
+            }
         }
 
         async function checkBackend() {
