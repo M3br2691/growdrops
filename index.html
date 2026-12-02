@@ -1,8 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
 
-<section class="dashboard-panel" data-dashboard-panel="ptc" role="tabpanel" hidden>
-<h3>Paid To Click</h3>
-                        <p class="dashboard-muted">View available advertisements and earn rewards by visiting them.</p>
-                        <div class="dashboard-empty">No PTC ads are available yet.</div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="GrowDrops - Small rewards. Big steps. Start your crypto journey with simple rewards.">
+    <title>GrowDrops | Small rewards. Big steps.</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101b18;
+            color: #f2f7f3;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        header {
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #294137;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: #80d69b;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #c4d4c9;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #80d69b;
+        }
+
+        .session-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #b5c8bb;
+        }
+
+        .session-link {
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .session-email {
+            color: #80d69b;
+            overflow-wrap: anywhere;
+        }
+
+        .logout-button {
+            background: transparent;
+            border: 1px solid #80d69b;
+            color: #80d69b;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .logout-button:hover {
+            background: #80d69b;
+            color: #102019;
+        }
+
+        .logout-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* Notification appears below the header, not over it. */
+        .site-notice {
+            width: min(90%, 600px);
+            margin: 14px auto 0;
+            padding: 14px 20px;
+            border: 1px solid #80d69b;
+            border-radius: 8px;
+            background: #1c3027;
+            color: #f2f7f3;
+            text-align: center;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .site-notice[hidden] {
+            display: none;
+        }
+
+        .hero {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 105px 24px 95px;
+            text-align: center;
+        }
+
+        .welcome {
+            color: #80d69b;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            font-size: clamp(42px, 7vw, 72px);
+            line-height: 1.12;
+            margin-bottom: 25px;
+        }
+
+        h1 span {
+            color: #80d69b;
+        }
+
+        .intro {
+            color: #b5c8bb;
+            font-size: 18px;
+            max-width: 650px;
+            margin: 0 auto 35px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #80d69b;
+            color: #102019;
+            padding: 14px 28px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 15px;
+            transition: background 0.2s;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .button:hover {
+            background: #a1e9b5;
+        }
+
+        .button-secondary {
+            display: inline-block;
+            background: transparent;
+            color: #80d69b;
+            border: 1px solid #80d69b;
+            padding: 13px 27px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .button-secondary:hover {
+            background: #1c3027;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .logged-in .hero-actions {
+            display: none;
+        }
+
+        .hero-info-link {
+            display: block;
+            margin-top: 22px;
+            color: #b5c8bb;
+            font-size: 14px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .section {
+            padding: 75px 8%;
+            text-align: center;
+        }
+
+        .section-dark {
+            background: #15241e;
+        }
+
+        .section h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .section-intro {
+            color: #b5c8bb;
+            max-width: 650px;
+            margin: 0 auto 42px;
+        }
+
+        .steps,
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .step {
+            background: #1c3027;
+            border: 1px solid #345344;
+            border-radius: 12px;
+            padding: 30px 22px;
+        }
+
+        .step-number {
+            color: #80d69b;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .step h3 {
+            margin-bottom: 12px;
+            font-size: 19px;
+        }
+
+        .step p,
+        .feature p {
+            color: #b5c8bb;
+            font-size: 14px;
+        }
+
+        .feature {
+            padding: 25px 18px;
+        }
+
+        .feature h3 {
+            color: #80d69b;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .account-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto 25px;
+            flex-wrap: wrap;
+        }
+
+        .account-switcher[hidden] {
+            display: none;
+        }
+
+        .account-switch-button {
+            background: transparent;
+            border: 1px solid #42634f;
+            color: #c4d4c9;
+            padding: 11px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .account-switch-button[aria-pressed="true"] {
+            background: #80d69b;
+            border-color: #80d69b;
+            color: #102019;
+        }
+
+        .auth-box,
+        .account-logged-in {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #1a2b22;
+            border: 1px solid #42634f;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .auth-box[hidden],
+        .account-logged-in[hidden] {
+            display: none;
+        }
+
+        .auth-box h3,
+        .account-logged-in h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 23px;
+        }
+
+        .auth-form label {
+            display: block;
+            color: #d4e6d9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .auth-form input:focus {
+            outline: 2px solid #80d69b;
+        }
+
+        .auth-button {
+            width: 100%;
+        }
+
+        .auth-message {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 15px;
+            color: #b5c8bb;
+            overflow-wrap: anywhere;
+        }
+
+        .auth-message a,
+        .verification-help a {
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .verification-help {
+            margin-top: 18px;
+            text-align: center;
+            color: #b5c8bb;
+            font-size: 13px;
+        }
+
+        .account-logged-in {
+            text-align: center;
+        }
+
+        .account-logged-in p {
+            color: #b5c8bb;
+            margin-bottom: 12px;
+        }
+
+        .account-logged-in strong {
+            color: #80d69b;
+            overflow-wrap: anywhere;
+        }
+
+
+        .user-dashboard {
+            max-width: 1000px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .dashboard-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 26px 0;
+        }
+
+        .dashboard-tab {
+            padding: 11px 18px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #c4d4c9;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .dashboard-tab[aria-selected="true"] {
+            background: #80d69b;
+            border-color: #80d69b;
+            color: #102019;
+            font-weight: bold;
+        }
+
+        .dashboard-panel {
+            padding: 26px;
+            border: 1px solid #345344;
+            border-radius: 12px;
+            background: #1c3027;
+        }
+
+        .dashboard-panel[hidden] {
+            display: none;
+        }
+
+        .dashboard-panel h3 {
+            text-align: left;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-muted {
+            color: #b5c8bb;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin: 22px 0;
+        }
+
+        .dashboard-card {
+            padding: 18px;
+            border: 1px solid #42634f;
+            border-radius: 9px;
+            background: #15241e;
+        }
+
+        .dashboard-card span {
+            display: block;
+            color: #b5c8bb;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-card strong {
+            color: #80d69b;
+            font-size: 20px;
+        }
+
+        .dashboard-empty {
+            margin-top: 18px;
+            padding: 20px;
+            border: 1px dashed #42634f;
+            border-radius: 8px;
+            color: #b5c8bb;
+        }
+
+        .dashboard-action {
+            display: inline-block;
+            margin-top: 18px;
+            color: #80d69b;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 700px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-panel {
+                padding: 20px;
+            }
+        }
+
+        .faucet-box {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 38px 25px;
+            border: 1px solid #42634f;
+            background: #1a2b22;
+            border-radius: 12px;
+        }
+
+        .faucet-box p {
+            color: #bde8c8;
+            margin-top: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            color: #80d69b;
+            border: 1px solid #42634f;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .claim-form {
+            max-width: 500px;
+            margin: 30px auto 0;
+            text-align: left;
+        }
+
+        .claim-form label {
+            display: block;
+            color: #d4e6d9;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .claim-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #42634f;
+            border-radius: 7px;
+            background: #101b18;
+            color: #f2f7f3;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .claim-button {
+            width: 100%;
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
+        .claim-note {
+            color: #82988a;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        footer {
+            border-top: 1px solid #294137;
+            text-align: center;
+            padding: 30px 20px;
+            color: #82988a;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 16px;
+            }
+
+            .session-status {
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 75px 22px;
+            }
+
+            .steps,
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 60px 22px;
+            }
+
+            .auth-box,
+            .account-logged-in {
+                padding: 24px 20px;
+            }
+        }
+
+        /* Logged-in experience: a dedicated dashboard instead of the public landing page. */
+        body.logged-in .hero,
+        body.logged-in #how-it-works,
+        body.logged-in #why-growdrops,
+        body.logged-in #faucet,
+        body.logged-in footer {
+            display: none;
+        }
+
+        body.logged-in header nav a:not(#admin-nav-link) {
+            display: none;
+        }
+
+        body.logged-in #account {
+            min-height: calc(100vh - 90px);
+            padding: 54px 7% 80px;
+            text-align: left;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgba(128, 214, 155, 0.10), transparent 42%),
+                #101b18;
+        }
+
+        body.logged-in #account > h2 {
+            max-width: 1120px;
+            margin: 0 auto 8px;
+            text-align: left;
+            font-size: clamp(30px, 4vw, 42px);
+        }
+
+        body.logged-in #account > .section-intro {
+            max-width: 1120px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+
+        body.logged-in .account-logged-in {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            text-align: left;
+        }
+
+        body.logged-in .account-logged-in > h3 {
+            margin: 0 0 5px;
+            text-align: left;
+            color: #80d69b;
+            font-size: 15px;
+            font-weight: normal;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        body.logged-in .account-logged-in > p {
+            margin-bottom: 24px;
+            color: #b5c8bb;
+            text-align: left;
+        }
+
+        body.logged-in .user-dashboard {
+            max-width: none;
+        }
+
+        body.logged-in .dashboard-nav {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin: 0 0 28px;
+        }
+
+        body.logged-in .dashboard-tab {
+            position: relative;
+            display: flex;
+            min-height: 158px;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 21px;
+            border: 1px solid #345344;
+            border-radius: 15px;
+            background: linear-gradient(145deg, #20382c, #172820);
+            color: #f2f7f3;
+            text-align: left;
+            transition: transform .18s ease, border-color .18s ease, background .18s ease;
+        }
+
+        body.logged-in .dashboard-tab:hover,
+        body.logged-in .dashboard-tab:focus-visible {
+            transform: translateY(-3px);
+            border-color: #80d69b;
+            outline: none;
+        }
+
+        body.logged-in .dashboard-tab[aria-selected="true"] {
+            border-color: #80d69b;
+            background: linear-gradient(145deg, #294b38, #1b3025);
+            color: #f2f7f3;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
+        }
+
+        .dashboard-icon {
+            display: grid;
+            width: 49px;
+            height: 49px;
+            place-items: center;
+            border-radius: 13px;
+            background: rgba(128, 214, 155, .13);
+            color: #80d69b;
+        }
+
+        .dashboard-icon svg {
+            width: 29px;
+            height: 29px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .dashboard-tab-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .dashboard-tab-copy strong {
+            font-size: 17px;
+        }
+
+        .dashboard-tab-copy small {
+            color: #b5c8bb;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .dashboard-arrow {
+            position: absolute;
+            right: 20px;
+            bottom: 21px;
+            color: #80d69b;
+            font-size: 21px;
+        }
+
+        body.logged-in .dashboard-panel {
+            min-height: 220px;
+            padding: 30px;
+            border: 1px solid #345344;
+            border-radius: 15px;
+            background: #172820;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, .12);
+        }
+
+        body.logged-in .dashboard-panel h3 {
+            margin-bottom: 9px;
+            font-size: 22px;
+        }
+
+        body.logged-in .dashboard-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        body.logged-in .dashboard-card {
+            min-height: 105px;
+            padding: 20px;
+            border-radius: 11px;
+            background: #20382c;
+        }
+
+        body.logged-in .dashboard-empty {
+            background: rgba(16, 27, 24, .45);
+        }
+
+        @media (max-width: 900px) {
+            body.logged-in .dashboard-nav {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            body.logged-in #account {
+                padding: 38px 18px 55px;
+            }
+
+            body.logged-in .dashboard-nav {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            body.logged-in .dashboard-tab {
+                min-height: 125px;
+            }
+
+            body.logged-in .dashboard-panel {
+                padding: 22px 18px;
+            }
+
+            body.logged-in .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        body.logged-in #account > h2,
+body.logged-in #account > .section-intro {
+    display: none;
+}
+        
+
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">GrowDrops</div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#why-growdrops">Why GrowDrops</a>
+            <a href="#account">Account</a>
+            <a href="#faucet">Faucet</a>
+            <a href="#admin-panel" id="admin-nav-link" hidden>Admin</a>
+        </nav>
+
+        <div class="session-status" aria-live="polite">
+            <a class="session-link" id="session-link" href="#login-panel">Not logged in</a>
+
+            <span class="session-email" id="session-email"></span>
+
+            <button class="logout-button" id="logout-button" type="button" hidden>
+                Log Out
+            </button>
+        </div>
+    </header>
+
+    <div class="site-notice" id="site-notice" role="status" aria-live="polite" hidden></div>
+
+    <main>
+        <section class="hero" id="home">
+            <p class="welcome">Welcome to GrowDrops</p>
+
+            <h1>
+                Small rewards.<br>
+                <span>Big steps.</span>
+            </h1>
+
+            <p class="intro">
+                Discover a simple way to start your crypto journey.
+                Every small step is part of something bigger.
+            </p>
+
+            <div class="hero-actions">
+                <a class="button" href="#account" data-account-view="register">
+                    Create Account
+                </a>
+
+                <a class="button-secondary" href="#login-panel" data-account-view="login">
+                    Log In
+                </a>
+            </div>
+
+            <a class="hero-info-link" href="#how-it-works">
+                Discover how it works
+            </a>
+        </section>
+
+        <section class="section section-dark" id="how-it-works">
+            <h2>How It Works</h2>
+
+            <p class="section-intro">
+                Getting started should be simple.
+                Our goal is to make every step easy to understand.
+            </p>
+
+            <div class="steps">
+                <article class="step">
+                    <div class="step-number">01</div>
+                    <h3>Get Ready</h3>
+                    <p>
+                        Prepare your FaucetPay account
+                        to receive cryptocurrency rewards.
+                    </p>
+                </article>
+
+                <article class="step">
+                    <div class="step-number">02</div>
+                    <h3>Make a Claim</h3>
+                    <p>
+                        Visit GrowDrops and follow
+                        the instructions to claim your reward.
+                    </p>
+                </article>
+
+                <article class="step">
+                    <div class="step-number">03</div>
+                    <h3>Collect Rewards</h3>
+                    <p>
+                        Receive your eligible rewards
+                        through the supported payment system.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="why-growdrops">
+            <h2>Why GrowDrops?</h2>
+
+            <p class="section-intro">
+                A simple starting point for exploring
+                the world of cryptocurrency.
+            </p>
+
+            <div class="features">
+                <article class="feature">
+                    <h3>Simple Experience</h3>
+                    <p>
+                        Clear instructions and an easy-to-use design.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <h3>Small Steps</h3>
+                    <p>
+                        Start small and learn as you go.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <h3>Built for Everyone</h3>
+                    <p>
+                        A welcoming experience for crypto beginners.
+                    </p>
+                </article>
+            </div>
+        </section>
+        <section class="section section-dark" id="account">
+            <h2>Your GrowDrops Account</h2>
+
+            <p class="section-intro">
+                Log in if you already have an account,
+                or create a new one to get started.
+            </p>
+
+            <div class="account-switcher" id="account-switcher">
+                <button class="account-switch-button" id="show-login" type="button" aria-pressed="true">
+                    Log In
+                </button>
+
+                <button class="account-switch-button" id="show-register" type="button" aria-pressed="false">
+                    Create Account
+                </button>
+            </div>
+
+            <div class="auth-box" id="login-panel">
+                <h3>Log In</h3>
+
+                <form class="auth-form" id="login-form">
+                    <label for="login-email">Email address</label>
+                    <input type="email" id="login-email" name="email" autocomplete="email" required>
+
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+
+                    <button class="button auth-button" type="submit">
+                        Log In
+                    </button>
+
+                    <p class="auth-message" id="login-message" role="status" aria-live="polite"></p>
+
+                    <p class="verification-help">
+                        Didn't receive your verification email?
+                        <a href="resend.html" target="_blank" rel="noopener noreferrer">Resend it here.</a>
+                    </p>
+                </form>
+            </div>
+
+            <div class="auth-box" id="register-panel" hidden>
+                <h3>Create an Account</h3>
+
+                <form class="auth-form" id="register-form">
+                    <label for="register-email">Email address</label>
+                    <input type="email" id="register-email" name="email" autocomplete="email" required>
+
+                    <label for="register-password">Password</label>
+                    <input type="password" id="register-password" name="password" minlength="12" maxlength="128"
+                        autocomplete="new-password" required>
+
+                    <button class="button auth-button" type="submit">
+                        Create Account
+                    </button>
+
+                    <p class="auth-message" id="register-message" role="status" aria-live="polite"></p>
+
+                    <p class="verification-help">
+                        After registering, check your inbox.
+                        If you don't see the email, check your
+                        Spam or Promotions folder.
+                    </p>
+                </form>
+            </div>
+
+            <div class="account-logged-in" id="account-logged-in" hidden>
+                <h3>My GrowDrops Dashboard</h3>
+                <p>Signed in as <strong id="account-email"></strong></p>
+
+                <div class="user-dashboard">
+                    <div class="dashboard-nav" role="tablist" aria-label="Account sections">
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="my-account" aria-selected="true">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="5"/><path d="M5 18h38M12 29h9"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>My Account</strong><small>Balance and recent activity</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="ptc" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="27" rx="4"/><path d="m20 15 11 5.5L20 26zM16 41h16M24 34v7"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>PTC</strong><small>View paid-to-click ads</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="advertise" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M7 21h8l21-9v24l-21-9H7zM15 27l4 13h8l-5-16M39 19l5-4M39 29l5 4"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>Advertise Here</strong><small>Promote your website</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                        <button class="dashboard-tab" type="button" role="tab" data-dashboard-tab="faucet" aria-selected="false">
+                            <span class="dashboard-icon" aria-hidden="true">
+                                <svg viewBox="0 0 48 48"><path d="M24 5C19 13 10 22 10 30a14 14 0 0 0 28 0C38 22 29 13 24 5z"/><path d="M18 31a6 6 0 0 0 6 6"/></svg>
+                            </span>
+                            <span class="dashboard-tab-copy"><strong>Faucet</strong><small>Claim rewards when available</small></span>
+                            <span class="dashboard-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </div>
+
+                    <section class="dashboard-panel" data-dashboard-panel="my-account" role="tabpanel">
+                        <h3>Account Overview</h3>
+ 
+<p class="dashboard-muted">Your account information and activity.</p>
+
+<div class="dashboard-grid">
+    <article class="dashboard-card">
+        <span>Available Balance</span>
+        <strong id="dashboard-balance">Loading...</strong>
+    </article>
+
+    <article class="dashboard-card">
+        <span>PTC Visits</span>
+        <strong id="dashboard-ptc-visits">Loading...</strong>
+    </article>
+
+    <article class="dashboard-card">
+        <span>Rewards Earned</span>
+        <strong id="dashboard-rewards">Loading...</strong>
+    </article>
+</div>
+
+<h3>Recent Activity</h3>
+<div class="dashboard-empty" id="dashboard-activity">
+    Loading account activity...
+</div>
+
+                    </section>
+
+                    <section class="dashboard-panel" data-dashboard-panel="ptc" role="tabpanel" hidden>
+                        <h3>Paid To Click</h3>
 
                         <p class="dashboard-muted">
                             View available advertisements and earn rewards by visiting them.
@@ -13,17 +1074,121 @@
                                 Available advertisements will appear here.
                             </div>
                         </div>
-</section>
+                    </section>
 
-<section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
-@@ -1181,10 +1189,15 @@ <h2>The GrowDrops Faucet</h2>
-}
+                    <section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
+                        <h3>Advertise on GrowDrops</h3>
+                        <p class="dashboard-muted">Create an advertising campaign and introduce your website to GrowDrops users.</p>
+                        <div class="dashboard-empty">The advertiser area is coming soon.</div>
+                    </section>
 
-document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
-            button.addEventListener("click", () => {
-                showDashboardTab(button.dataset.dashboardTab);
+                    <section class="dashboard-panel" data-dashboard-panel="faucet" role="tabpanel" hidden>
+                        <h3>GrowDrops Faucet</h3>
+                        <p class="dashboard-muted">The faucet is being prepared. The claim system is not active yet.</p>
+                        <a class="dashboard-action" href="#faucet">Go to Faucet section</a>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-dark" id="faucet">
+            <div class="faucet-box">
+                <h2>The GrowDrops Faucet</h2>
+
+                <span class="status">Coming soon</span>
+
+                <form class="claim-form">
+                    <label for="wallet">
+                        Your FaucetPay email or wallet address
+                    </label>
+
+                    <input type="text" id="wallet" name="wallet" placeholder="Enter your FaucetPay address"
+                        autocomplete="off" disabled>
+
+                    <button class="button claim-button" type="button" disabled>
+                        Claim Now
+                    </button>
+
+                    <p class="claim-note">
+                        The claim system is currently under development.
+                    </p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 GrowDrops. All rights reserved.</p>
+        <p>Small rewards. Big steps.</p>
+    </footer>
+
+    <script>
+        const BACKEND_URL =
+            "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+        const registerForm = document.getElementById("register-form");
+        const loginForm = document.getElementById("login-form");
+
+        const registerPanel = document.getElementById("register-panel");
+        const loginPanel = document.getElementById("login-panel");
+        const accountSwitcher = document.getElementById("account-switcher");
+        const accountLoggedIn = document.getElementById("account-logged-in");
+
+        const showLoginButton = document.getElementById("show-login");
+        const showRegisterButton = document.getElementById("show-register");
+
+        const sessionLink = document.getElementById("session-link");
+        const sessionEmail = document.getElementById("session-email");
+        const logoutButton = document.getElementById("logout-button");
+        const accountEmail = document.getElementById("account-email");
+
+        const siteNotice = document.getElementById("site-notice");
+        const registerMessage = document.getElementById("register-message");
+        const loginMessage = document.getElementById("login-message");
+
+       let authToken = sessionStorage.getItem("growdropsToken");
+        let noticeTimeout = null;
+
+        function showNotice(message) {
+            siteNotice.textContent = message;
+            siteNotice.hidden = false;
+
+            clearTimeout(noticeTimeout);
+
+            noticeTimeout = setTimeout(() => {
+            siteNotice.hidden = true;
+            }, 1000);
+        }
+
+        function showAccountView(view) {
+            const showRegister = view === "register";
+
+            loginPanel.hidden = showRegister;
+            registerPanel.hidden = !showRegister;
+
+            showLoginButton.setAttribute(
+                "aria-pressed",
+                String(!showRegister)
+            );
+
+            showRegisterButton.setAttribute(
+                "aria-pressed",
+                String(showRegister)
+            );
+        }
+
+        function showDashboardTab(tabName) {
+            document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
+                const selected = button.dataset.dashboardTab === tabName;
+                button.setAttribute("aria-selected", String(selected));
             });
-        });
+
+            document.querySelectorAll("[data-dashboard-panel]").forEach((panel) => {
+                panel.hidden = panel.dataset.dashboardPanel !== tabName;
+            });
+        }
+
+        document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
     button.addEventListener("click", () => {
         const tabName = button.dataset.dashboardTab;
         showDashboardTab(tabName);
@@ -34,11 +1199,58 @@ document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
     });
 });
 
-function updateSessionUI(user = null) {
-document.body.classList.toggle("logged-in", Boolean(user));
-@@ -1239,6 +1252,69 @@ <h2>The GrowDrops Faucet</h2>
-showNotice(message);
-}
+        function updateSessionUI(user = null) {
+            document.body.classList.toggle("logged-in", Boolean(user));
+
+            if (user) {
+                sessionLink.textContent = "Logged in as";
+                sessionLink.removeAttribute("href");
+
+                sessionEmail.textContent = user.email;
+                accountEmail.textContent = user.email;
+
+                logoutButton.hidden = false;
+
+                accountSwitcher.hidden = true;
+                loginPanel.hidden = true;
+                registerPanel.hidden = true;
+                accountLoggedIn.hidden = false;
+                showDashboardTab("my-account");
+                loadDashboard();
+
+            } else {
+                sessionLink.textContent = "Not logged in";
+                sessionLink.href = "#login-panel";
+
+                sessionEmail.textContent = "";
+                accountEmail.textContent = "";
+
+                logoutButton.hidden = true;
+
+                accountSwitcher.hidden = false;
+                accountLoggedIn.hidden = true;
+
+                showAccountView("login");
+            }
+        }
+        function showLoginError(message) {
+            loginMessage.replaceChildren();
+            loginMessage.textContent = message;
+
+            if (message.toLowerCase().includes("verify your email")) {
+                loginMessage.appendChild(document.createElement("br"));
+
+                const resendLink = document.createElement("a");
+                resendLink.href = "resend.html";
+                resendLink.target = "_blank";
+                resendLink.rel = "noopener noreferrer";
+                resendLink.textContent = "Resend verification email";
+
+                loginMessage.appendChild(resendLink);
+            }
+
+            showNotice(message);
+        }
 
         async function loadPtcCampaigns() {
             const campaignList = document.getElementById("ptc-campaign-list");
@@ -103,6 +1315,320 @@ showNotice(message);
             }
         }
 
-async function checkBackend() {
-try {
-const response = await fetch(`${BACKEND_URL}/health`);
+        async function checkBackend() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/health`);
+
+                if (!response.ok) {
+                    throw new Error("Backend unavailable");
+                }
+
+                const data = await response.json();
+                console.log("GrowDrops backend:", data);
+
+            } catch (error) {
+                console.error(
+                    "Could not connect to GrowDrops backend:",
+                    error
+                );
+            }
+        }
+
+        showLoginButton.addEventListener("click", () => {
+            showAccountView("login");
+        });
+
+        showRegisterButton.addEventListener("click", () => {
+            showAccountView("register");
+        });
+
+        document.querySelectorAll("[data-account-view]").forEach((link) => {
+            link.addEventListener("click", () => {
+                const view = link.dataset.accountView;
+                showAccountView(view);
+            });
+        });
+
+        registerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const submitButton = registerForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            const email =
+                document.getElementById("register-email").value.trim();
+
+            const password =
+                document.getElementById("register-password").value;
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating account...";
+            registerMessage.textContent = "Creating your account...";
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/register`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Registration failed");
+                }
+
+                const successMessage =
+                    `${data.message} If you don't see the verification email, ` +
+                    "please check your Spam or Promotions folder.";
+
+                registerMessage.textContent = successMessage;
+                registerForm.reset();
+
+                showNotice(successMessage);
+
+            } catch (error) {
+                registerMessage.textContent = error.message;
+                showNotice(error.message);
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Create Account";
+            }
+        });
+
+        loginForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const submitButton = loginForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            const email =
+                document.getElementById("login-email").value.trim();
+
+            const password =
+                document.getElementById("login-password").value;
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Logging in...";
+            loginMessage.textContent = "Logging in...";
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Login failed");
+                }
+
+                authToken = data.token;
+                sessionStorage.setItem("growdropsToken", authToken);
+
+                const sessionData = await checkSession();
+
+                updateSessionUI(sessionData.user);
+
+                loginMessage.textContent = "Login successful.";
+                loginForm.reset();
+
+                showNotice("Login successful.");
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+authToken = null;
+sessionStorage.removeItem("growdropsToken");
+updateSessionUI();
+                showLoginError(error.message);
+
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Log In";
+            }
+        });
+
+        async function checkSession() {
+            if (!authToken) {
+                throw new Error("No active session.");
+            }
+
+            const response = await fetch(`${BACKEND_URL}/me`, {
+                headers: {
+                    "Authorization": `Bearer ${authToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                authToken = null;
+                sessionStorage.removeItem("growdropsToken");
+                updateSessionUI();
+            
+                throw new Error(data.error || "Session invalid");
+            }
+
+            console.log("Authenticated user:", data);
+
+            return data;
+        }
+        
+async function loadDashboard() {
+    const requestToken = authToken;
+
+    const balanceElement = document.getElementById("dashboard-balance");
+    const visitsElement = document.getElementById("dashboard-ptc-visits");
+    const rewardsElement = document.getElementById("dashboard-rewards");
+    const activityElement = document.getElementById("dashboard-activity");
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/dashboard`, {
+            headers: {
+                "Authorization": `Bearer ${requestToken}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load dashboard");
+        }
+
+        if (requestToken !== authToken) return;
+
+        const dashboard = data.dashboard;
+
+        const formatUsd = (amount) =>
+            `$${(amount / 1000000).toFixed(6)} USD`;
+
+        balanceElement.textContent =
+            formatUsd(dashboard.balanceMicroUsd);
+
+        visitsElement.textContent =
+            dashboard.ptcVisitsCompleted;
+
+        rewardsElement.textContent =
+            formatUsd(dashboard.rewardsEarnedMicroUsd);
+
+        activityElement.replaceChildren();
+
+        if (dashboard.recentActivity.length === 0) {
+            activityElement.textContent =
+                "No account activity to display yet.";
+            return;
+        }
+
+        dashboard.recentActivity.forEach((item) => {
+            const entry = document.createElement("p");
+
+            const description = document.createElement("span");
+            description.textContent =
+                item.description || item.reference_type;
+
+            const amount = document.createElement("strong");
+            const sign = item.entry_type === "credit" ? "+" : "-";
+            amount.textContent = `${sign}${formatUsd(item.amount_micro_usd)}`;
+
+            entry.append(description, document.createTextNode(" — "), amount);
+
+            activityElement.appendChild(entry);
+        });
+
+    } catch (error) {
+        if (requestToken !== authToken) return;
+
+        console.error("Dashboard error:", error);
+
+        balanceElement.textContent = "Unavailable";
+        visitsElement.textContent = "Unavailable";
+        rewardsElement.textContent = "Unavailable";
+        activityElement.textContent =
+            "Could not load account activity.";
+    }
+}
+
+
+        logoutButton.addEventListener("click", async () => {
+            if (!authToken) {
+                updateSessionUI();
+                return;
+            }
+
+            logoutButton.disabled = true;
+            logoutButton.textContent = "Logging out...";
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/logout`, {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Could not log out");
+                }
+
+                authToken = null;
+                sessionStorage.removeItem("growdropsToken");
+                updateSessionUI();
+
+                loginMessage.textContent =
+                    "You have logged out successfully.";
+
+                showNotice("You have logged out successfully.");
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "smooth"
+                });
+
+            } catch (error) {
+                loginMessage.textContent = error.message;
+                showNotice(error.message);
+
+            } finally {
+                logoutButton.disabled = false;
+                logoutButton.textContent = "Log Out";
+            }
+        });
+
+        async function restoreSession() {
+    if (!authToken) {
+        updateSessionUI();
+        return;
+    }
+
+    try {
+        const sessionData = await checkSession();
+        updateSessionUI(sessionData.user);
+    } catch (error) {
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        updateSessionUI();
+    }
+}
+
+restoreSession();
+checkBackend();
+    </script>
+
+</body>
+
+</html>
