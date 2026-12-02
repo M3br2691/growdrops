@@ -1076,11 +1076,50 @@ body.logged-in #account > .section-intro {
                         </div>
                     </section>
 
-                    <section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
-                        <h3>Advertise on GrowDrops</h3>
-                        <p class="dashboard-muted">Create an advertising campaign and introduce your website to GrowDrops users.</p>
-                        <div class="dashboard-empty">The advertiser area is coming soon.</div>
-                    </section>
+<section class="dashboard-panel" data-dashboard-panel="advertise" role="tabpanel" hidden>
+    <h3>Advertise on GrowDrops</h3>
+    <p class="dashboard-muted">
+        Promote your website to GrowDrops users by creating an advertising campaign.
+    </p>
+
+    <form id="advertiser-form" class="auth-form" style="max-width:650px; margin-top:24px;">
+        <label for="campaign-title">Campaign title</label>
+        <input id="campaign-title" type="text" maxlength="100" required>
+
+        <label for="campaign-description">Description</label>
+        <input id="campaign-description" type="text" maxlength="500">
+
+        <label for="campaign-url">Website URL (HTTPS)</label>
+        <input id="campaign-url" type="url" placeholder="https://example.com" required>
+
+        <label for="campaign-duration">Visit duration</label>
+        <select id="campaign-duration" required>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="20">20 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="60">60 seconds</option>
+        </select>
+
+        <label for="campaign-visits">Number of contracted visits</label>
+        <input id="campaign-visits" type="number" min="1" max="100000" value="50" required>
+
+        <button class="button auth-button" id="create-campaign-button" type="submit">
+            Create Campaign
+        </button>
+
+        <p class="auth-message" id="advertiser-message" role="status" aria-live="polite"></p>
+    </form>
+
+    <h3 style="margin-top:35px;">My Campaigns</h3>
+    <button class="button-secondary" id="refresh-my-campaigns" type="button">
+        Refresh campaigns
+    </button>
+
+    <div id="my-campaign-list" style="margin-top:18px;">
+        <div class="dashboard-empty">Your campaigns will appear here.</div>
+    </div>
+</section>
 
                     <section class="dashboard-panel" data-dashboard-panel="faucet" role="tabpanel" hidden>
                         <h3>GrowDrops Faucet</h3>
@@ -1122,371 +1161,273 @@ body.logged-in #account > .section-intro {
         <p>Small rewards. Big steps.</p>
     </footer>
 
-    <script>
-        const BACKEND_URL =
-            "https://growdrops-backend.mariaeugebrb.workers.dev";
+   
+const BACKEND_URL = "https://growdrops-backend.mariaeugebrb.workers.dev";
 
-        const registerForm = document.getElementById("register-form");
-        const loginForm = document.getElementById("login-form");
+const registerForm = document.getElementById("register-form");
+const loginForm = document.getElementById("login-form");
 
-        const registerPanel = document.getElementById("register-panel");
-        const loginPanel = document.getElementById("login-panel");
-        const accountSwitcher = document.getElementById("account-switcher");
-        const accountLoggedIn = document.getElementById("account-logged-in");
+const registerPanel = document.getElementById("register-panel");
+const loginPanel = document.getElementById("login-panel");
+const accountSwitcher = document.getElementById("account-switcher");
+const accountLoggedIn = document.getElementById("account-logged-in");
 
-        const showLoginButton = document.getElementById("show-login");
-        const showRegisterButton = document.getElementById("show-register");
+const showLoginButton = document.getElementById("show-login");
+const showRegisterButton = document.getElementById("show-register");
 
-        const sessionLink = document.getElementById("session-link");
-        const sessionEmail = document.getElementById("session-email");
-        const logoutButton = document.getElementById("logout-button");
-        const accountEmail = document.getElementById("account-email");
+const sessionLink = document.getElementById("session-link");
+const sessionEmail = document.getElementById("session-email");
+const logoutButton = document.getElementById("logout-button");
+const accountEmail = document.getElementById("account-email");
 
-        const siteNotice = document.getElementById("site-notice");
-        const registerMessage = document.getElementById("register-message");
-        const loginMessage = document.getElementById("login-message");
+const siteNotice = document.getElementById("site-notice");
+const registerMessage = document.getElementById("register-message");
+const loginMessage = document.getElementById("login-message");
 
-       let authToken = sessionStorage.getItem("growdropsToken");
-        let noticeTimeout = null;
+let authToken = sessionStorage.getItem("growdropsToken");
+let noticeTimeout = null;
+let visitTimer = null;
+let activeVisit = null;
 
-        function showNotice(message) {
-            siteNotice.textContent = message;
-            siteNotice.hidden = false;
+function showNotice(message) {
+    siteNotice.textContent = message;
+    siteNotice.hidden = false;
 
-            clearTimeout(noticeTimeout);
+    clearTimeout(noticeTimeout);
+    noticeTimeout = setTimeout(() => {
+        siteNotice.hidden = true;
+    }, 5000);
+}
 
-            noticeTimeout = setTimeout(() => {
-            siteNotice.hidden = true;
-            }, 1000);
-        }
+function showAccountView(view) {
+    const showRegister = view === "register";
 
-        function showAccountView(view) {
-            const showRegister = view === "register";
+    loginPanel.hidden = showRegister;
+    registerPanel.hidden = !showRegister;
 
-            loginPanel.hidden = showRegister;
-            registerPanel.hidden = !showRegister;
+    showLoginButton.setAttribute("aria-pressed", String(!showRegister));
+    showRegisterButton.setAttribute("aria-pressed", String(showRegister));
+}
 
-            showLoginButton.setAttribute(
-                "aria-pressed",
-                String(!showRegister)
-            );
+function showDashboardTab(tabName) {
+    document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+        button.setAttribute(
+            "aria-selected",
+            String(button.dataset.dashboardTab === tabName)
+        );
+    });
 
-            showRegisterButton.setAttribute(
-                "aria-pressed",
-                String(showRegister)
-            );
-        }
+    document.querySelectorAll("[data-dashboard-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.dashboardPanel !== tabName;
+    });
 
-        function showDashboardTab(tabName) {
-            document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
-                const selected = button.dataset.dashboardTab === tabName;
-                button.setAttribute("aria-selected", String(selected));
-            });
+    if (tabName === "ptc") loadPtcCampaigns();
+    if (tabName === "advertise") loadMyCampaigns();
+}
 
-            document.querySelectorAll("[data-dashboard-panel]").forEach((panel) => {
-                panel.hidden = panel.dataset.dashboardPanel !== tabName;
-            });
-        }
-
-        document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
+document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
     button.addEventListener("click", () => {
-        const tabName = button.dataset.dashboardTab;
-        showDashboardTab(tabName);
-
-        if (tabName === "ptc") {
-            loadPtcCampaigns();
-        }
+        showDashboardTab(button.dataset.dashboardTab);
     });
 });
 
-        function updateSessionUI(user = null) {
-            document.body.classList.toggle("logged-in", Boolean(user));
+function updateSessionUI(user = null) {
+    document.body.classList.toggle("logged-in", Boolean(user));
 
-            if (user) {
-                sessionLink.textContent = "Logged in as";
-                sessionLink.removeAttribute("href");
+    if (user) {
+        sessionLink.textContent = "Logged in as";
+        sessionLink.removeAttribute("href");
 
-                sessionEmail.textContent = user.email;
-                accountEmail.textContent = user.email;
+        sessionEmail.textContent = user.email;
+        accountEmail.textContent = user.email;
 
-                logoutButton.hidden = false;
+        logoutButton.hidden = false;
+        accountSwitcher.hidden = true;
+        loginPanel.hidden = true;
+        registerPanel.hidden = true;
+        accountLoggedIn.hidden = false;
 
-                accountSwitcher.hidden = true;
-                loginPanel.hidden = true;
-                registerPanel.hidden = true;
-                accountLoggedIn.hidden = false;
-                showDashboardTab("my-account");
-                loadDashboard();
+        showDashboardTab("my-account");
+        loadDashboard();
+    } else {
+        sessionLink.textContent = "Not logged in";
+        sessionLink.href = "#login-panel";
 
-            } else {
-                sessionLink.textContent = "Not logged in";
-                sessionLink.href = "#login-panel";
+        sessionEmail.textContent = "";
+        accountEmail.textContent = "";
 
-                sessionEmail.textContent = "";
-                accountEmail.textContent = "";
+        logoutButton.hidden = true;
+        accountSwitcher.hidden = false;
+        accountLoggedIn.hidden = true;
 
-                logoutButton.hidden = true;
+        showAccountView("login");
+    }
+}
 
-                accountSwitcher.hidden = false;
-                accountLoggedIn.hidden = true;
+function showLoginError(message) {
+    loginMessage.replaceChildren();
+    loginMessage.textContent = message;
 
-                showAccountView("login");
-            }
-        }
-        function showLoginError(message) {
-            loginMessage.replaceChildren();
-            loginMessage.textContent = message;
+    if (message.toLowerCase().includes("verify your email")) {
+        loginMessage.appendChild(document.createElement("br"));
 
-            if (message.toLowerCase().includes("verify your email")) {
-                loginMessage.appendChild(document.createElement("br"));
+        const resendLink = document.createElement("a");
+        resendLink.href = "resend.html";
+        resendLink.target = "_blank";
+        resendLink.rel = "noopener noreferrer";
+        resendLink.textContent = "Resend verification email";
 
-                const resendLink = document.createElement("a");
-                resendLink.href = "resend.html";
-                resendLink.target = "_blank";
-                resendLink.rel = "noopener noreferrer";
-                resendLink.textContent = "Resend verification email";
+        loginMessage.appendChild(resendLink);
+    }
 
-                loginMessage.appendChild(resendLink);
-            }
+    showNotice(message);
+}
 
-            showNotice(message);
-        }
+function formatUsd(amount) {
+    return `$${(Number(amount || 0) / 1000000).toFixed(6)} USD`;
+}
 
-        async function loadPtcCampaigns() {
-            const campaignList = document.getElementById("ptc-campaign-list");
+async function apiRequest(path, options = {}) {
+    const headers = {
+        ...(options.headers || {}),
+        "Authorization": `Bearer ${authToken}`
+    };
 
-            if (!authToken) {
-                campaignList.textContent = "Please log in to view available advertisements.";
-                return;
-            }
+    if (options.body) {
+        headers["Content-Type"] = "application/json";
+    }
 
-            campaignList.innerHTML = `
-                <div class="dashboard-empty">
-                    Loading advertisements...
-                </div>
-            `;
+    const response = await fetch(`${BACKEND_URL}${path}`, {
+        ...options,
+        headers
+    });
 
-            try {
-                const response = await fetch(`${BACKEND_URL}/ptc/campaigns`, {
-                    headers: {
-                        "Authorization": `Bearer ${authToken}`
-                    }
-                });
+    const data = await response.json();
 
-                const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed.");
+    }
 
-                if (!response.ok) {
-                    throw new Error(data.error || "Could not load advertisements.");
-                }
+    return data;
+}
 
-                campaignList.replaceChildren();
+/* ---------------- AUTHENTICATION ---------------- */
 
-                if (data.campaigns.length === 0) {
-                    const emptyMessage = document.createElement("div");
-                    emptyMessage.className = "dashboard-empty";
-                    emptyMessage.textContent = "No PTC ads are available yet.";
-                    campaignList.appendChild(emptyMessage);
-                    return;
-                }
+showLoginButton.addEventListener("click", () => showAccountView("login"));
+showRegisterButton.addEventListener("click", () => showAccountView("register"));
 
-                data.campaigns.forEach((campaign) => {
-                    const card = document.createElement("article");
-                    card.className = "dashboard-card";
+document.querySelectorAll("[data-account-view]").forEach(link => {
+    link.addEventListener("click", () => {
+        showAccountView(link.dataset.accountView);
+    });
+});
 
-                    const title = document.createElement("h4");
-                    title.textContent = campaign.title;
+registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-                    const description = document.createElement("p");
-                    description.textContent = campaign.description || "";
+    const button = registerForm.querySelector('button[type="submit"]');
+    const email = document.getElementById("register-email").value.trim();
+    const password = document.getElementById("register-password").value;
 
-                    const duration = document.createElement("p");
-                    duration.textContent = `Visit duration: ${campaign.visit_seconds} seconds`;
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    registerMessage.textContent = "Creating your account...";
 
-                    const reward = document.createElement("p");
-                    reward.textContent =
-                        `Reward: $${(campaign.reward_per_visit_micro_usd / 1000000).toFixed(6)} USD`;
-
-                    card.append(title, description, duration, reward);
-                    campaignList.appendChild(card);
-                });
-
-            } catch (error) {
-                campaignList.textContent = error.message;
-            }
-        }
-
-        async function checkBackend() {
-            try {
-                const response = await fetch(`${BACKEND_URL}/health`);
-
-                if (!response.ok) {
-                    throw new Error("Backend unavailable");
-                }
-
-                const data = await response.json();
-                console.log("GrowDrops backend:", data);
-
-            } catch (error) {
-                console.error(
-                    "Could not connect to GrowDrops backend:",
-                    error
-                );
-            }
-        }
-
-        showLoginButton.addEventListener("click", () => {
-            showAccountView("login");
+    try {
+        const response = await fetch(`${BACKEND_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
         });
 
-        showRegisterButton.addEventListener("click", () => {
-            showAccountView("register");
-        });
+        const data = await response.json();
 
-        document.querySelectorAll("[data-account-view]").forEach((link) => {
-            link.addEventListener("click", () => {
-                const view = link.dataset.accountView;
-                showAccountView(view);
-            });
-        });
-
-        registerForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-
-            const submitButton = registerForm.querySelector(
-                'button[type="submit"]'
-            );
-
-            const email =
-                document.getElementById("register-email").value.trim();
-
-            const password =
-                document.getElementById("register-password").value;
-
-            submitButton.disabled = true;
-            submitButton.textContent = "Creating account...";
-            registerMessage.textContent = "Creating your account...";
-
-            try {
-                const response = await fetch(`${BACKEND_URL}/register`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ email, password })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.error || "Registration failed");
-                }
-
-                const successMessage =
-                    `${data.message} If you don't see the verification email, ` +
-                    "please check your Spam or Promotions folder.";
-
-                registerMessage.textContent = successMessage;
-                registerForm.reset();
-
-                showNotice(successMessage);
-
-            } catch (error) {
-                registerMessage.textContent = error.message;
-                showNotice(error.message);
-
-            } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = "Create Account";
-            }
-        });
-
-        loginForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-
-            const submitButton = loginForm.querySelector(
-                'button[type="submit"]'
-            );
-
-            const email =
-                document.getElementById("login-email").value.trim();
-
-            const password =
-                document.getElementById("login-password").value;
-
-            submitButton.disabled = true;
-            submitButton.textContent = "Logging in...";
-            loginMessage.textContent = "Logging in...";
-
-            try {
-                const response = await fetch(`${BACKEND_URL}/login`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ email, password })
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.error || "Login failed");
-                }
-
-                authToken = data.token;
-                sessionStorage.setItem("growdropsToken", authToken);
-
-                const sessionData = await checkSession();
-
-                updateSessionUI(sessionData.user);
-
-                loginMessage.textContent = "Login successful.";
-                loginForm.reset();
-
-                showNotice("Login successful.");
-
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
-
-            } catch (error) {
-authToken = null;
-sessionStorage.removeItem("growdropsToken");
-updateSessionUI();
-                showLoginError(error.message);
-
-            } finally {
-                submitButton.disabled = false;
-                submitButton.textContent = "Log In";
-            }
-        });
-
-        async function checkSession() {
-            if (!authToken) {
-                throw new Error("No active session.");
-            }
-
-            const response = await fetch(`${BACKEND_URL}/me`, {
-                headers: {
-                    "Authorization": `Bearer ${authToken}`
-                }
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                authToken = null;
-                sessionStorage.removeItem("growdropsToken");
-                updateSessionUI();
-            
-                throw new Error(data.error || "Session invalid");
-            }
-
-            console.log("Authenticated user:", data);
-
-            return data;
+        if (!response.ok) {
+            throw new Error(data.error || "Registration failed.");
         }
-        
+
+        const message =
+            `${data.message} If you don't see the verification email, check your Spam or Promotions folder.`;
+
+        registerMessage.textContent = message;
+        registerForm.reset();
+        showNotice(message);
+    } catch (error) {
+        registerMessage.textContent = error.message;
+        showNotice(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+
+loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = loginForm.querySelector('button[type="submit"]');
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    loginMessage.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Login failed.");
+        }
+
+        authToken = data.token;
+        sessionStorage.setItem("growdropsToken", authToken);
+
+        const sessionData = await checkSession();
+        updateSessionUI(sessionData.user);
+
+        loginMessage.textContent = "Login successful.";
+        loginForm.reset();
+        showNotice("Login successful.");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        updateSessionUI();
+        showLoginError(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Log In";
+    }
+});
+
+async function checkSession() {
+    if (!authToken) throw new Error("No active session.");
+
+    const response = await fetch(`${BACKEND_URL}/me`, {
+        headers: { "Authorization": `Bearer ${authToken}` }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        updateSessionUI();
+        throw new Error(data.error || "Session invalid.");
+    }
+
+    return data;
+}
+
+/* ---------------- ACCOUNT DASHBOARD ---------------- */
+
 async function loadDashboard() {
     const requestToken = authToken;
 
@@ -1497,119 +1438,464 @@ async function loadDashboard() {
 
     try {
         const response = await fetch(`${BACKEND_URL}/dashboard`, {
-            headers: {
-                "Authorization": `Bearer ${requestToken}`
-            }
+            headers: { "Authorization": `Bearer ${requestToken}` }
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Could not load dashboard");
+            throw new Error(data.error || "Could not load dashboard.");
         }
 
         if (requestToken !== authToken) return;
 
         const dashboard = data.dashboard;
 
-        const formatUsd = (amount) =>
-            `$${(amount / 1000000).toFixed(6)} USD`;
-
-        balanceElement.textContent =
-            formatUsd(dashboard.balanceMicroUsd);
-
-        visitsElement.textContent =
-            dashboard.ptcVisitsCompleted;
-
-        rewardsElement.textContent =
-            formatUsd(dashboard.rewardsEarnedMicroUsd);
+        balanceElement.textContent = formatUsd(dashboard.balanceMicroUsd);
+        visitsElement.textContent = dashboard.ptcVisitsCompleted;
+        rewardsElement.textContent = formatUsd(dashboard.rewardsEarnedMicroUsd);
 
         activityElement.replaceChildren();
 
-        if (dashboard.recentActivity.length === 0) {
-            activityElement.textContent =
-                "No account activity to display yet.";
+        if (!dashboard.recentActivity.length) {
+            activityElement.textContent = "No account activity to display yet.";
             return;
         }
 
-        dashboard.recentActivity.forEach((item) => {
+        dashboard.recentActivity.forEach(item => {
             const entry = document.createElement("p");
-
             const description = document.createElement("span");
-            description.textContent =
-                item.description || item.reference_type;
-
             const amount = document.createElement("strong");
+
+            description.textContent = item.description || item.reference_type;
+
             const sign = item.entry_type === "credit" ? "+" : "-";
             amount.textContent = `${sign}${formatUsd(item.amount_micro_usd)}`;
 
             entry.append(description, document.createTextNode(" — "), amount);
-
             activityElement.appendChild(entry);
         });
-
     } catch (error) {
-        if (requestToken !== authToken) return;
+        if (requestToken !== authToken || !authToken) return;
 
         console.error("Dashboard error:", error);
 
         balanceElement.textContent = "Unavailable";
         visitsElement.textContent = "Unavailable";
         rewardsElement.textContent = "Unavailable";
-        activityElement.textContent =
-            "Could not load account activity.";
+        activityElement.textContent = "Could not load account activity.";
     }
 }
 
+/* ---------------- PTC CAMPAIGNS ---------------- */
 
-        logoutButton.addEventListener("click", async () => {
-            if (!authToken) {
-                updateSessionUI();
+async function loadPtcCampaigns() {
+    const campaignList = document.getElementById("ptc-campaign-list");
+
+    if (!authToken) {
+        campaignList.textContent = "Please log in to view advertisements.";
+        return;
+    }
+
+    campaignList.innerHTML =
+        '<div class="dashboard-empty">Loading advertisements...</div>';
+
+    try {
+        const data = await apiRequest("/ptc/campaigns");
+
+        campaignList.replaceChildren();
+
+        if (!data.campaigns || data.campaigns.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "dashboard-empty";
+            empty.textContent = "No PTC ads are available yet.";
+            campaignList.appendChild(empty);
+            return;
+        }
+
+        data.campaigns.forEach(campaign => {
+            const card = document.createElement("article");
+            card.className = "dashboard-card";
+            card.style.marginTop = "16px";
+
+            const title = document.createElement("h4");
+            title.textContent = campaign.title;
+
+            const description = document.createElement("p");
+            description.textContent = campaign.description || "";
+
+            const duration = document.createElement("p");
+            duration.textContent = `Visit duration: ${campaign.visit_seconds} seconds`;
+
+            const reward = document.createElement("p");
+            reward.textContent = `Reward: ${formatUsd(campaign.reward_per_visit_micro_usd)}`;
+
+            const remaining = document.createElement("p");
+            remaining.textContent = `Available visits: ${campaign.visits_remaining}`;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "button";
+            button.style.marginTop = "14px";
+            button.textContent = "View advertisement";
+
+            button.addEventListener("click", () => startPtcVisit(campaign, button));
+
+            card.append(title, description, duration, reward, remaining, button);
+            campaignList.appendChild(card);
+        });
+
+        renderActiveVisit();
+    } catch (error) {
+        campaignList.textContent = error.message;
+    }
+}
+
+async function startPtcVisit(campaign, button) {
+    if (activeVisit) {
+        showNotice("Complete your current visit before starting another one.");
+        return;
+    }
+
+    // Open the tab directly from the user's click to avoid popup blocking.
+    const adWindow = window.open("about:blank", "_blank");
+
+    if (!adWindow) {
+        showNotice("Your browser blocked the advertisement tab. Allow pop-ups and try again.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Starting...";
+
+    try {
+        const data = await apiRequest("/ptc/visits/start", {
+            method: "POST",
+            body: JSON.stringify({ campaign_id: campaign.id })
+        });
+
+        activeVisit = {
+            visitId: data.visit_id,
+            targetUrl: data.target_url,
+            visitSeconds: Number(data.visit_seconds),
+            startedAt: Date.now(),
+            campaignTitle: campaign.title
+        };
+
+        sessionStorage.setItem("growdropsActiveVisit", JSON.stringify(activeVisit));
+
+        adWindow.opener = null;
+        adWindow.location.href = data.target_url;
+
+        renderActiveVisit();
+        showNotice("Advertisement opened. Keep it open until the timer finishes.");
+    } catch (error) {
+        adWindow.close();
+        showNotice(error.message);
+        button.disabled = false;
+        button.textContent = "View advertisement";
+    }
+}
+
+function getActiveVisit() {
+    if (activeVisit) return activeVisit;
+
+    try {
+        const saved = sessionStorage.getItem("growdropsActiveVisit");
+        if (saved) {
+            activeVisit = JSON.parse(saved);
+            return activeVisit;
+        }
+    } catch (error) {
+        sessionStorage.removeItem("growdropsActiveVisit");
+    }
+
+    return null;
+}
+
+function renderActiveVisit() {
+    const campaignList = document.getElementById("ptc-campaign-list");
+    if (!campaignList) return;
+
+    let visit = getActiveVisit();
+
+    let panel = document.getElementById("ptc-active-visit");
+
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.id = "ptc-active-visit";
+        panel.className = "dashboard-empty";
+        campaignList.prepend(panel);
+    }
+
+    if (!visit) {
+        panel.hidden = true;
+        return;
+    }
+
+    panel.hidden = false;
+
+    const elapsed = Math.floor((Date.now() - visit.startedAt) / 1000);
+    const remaining = Math.max(0, visit.visitSeconds - elapsed);
+
+    panel.replaceChildren();
+
+    const heading = document.createElement("h4");
+    heading.textContent = `Current visit: ${visit.campaignTitle}`;
+
+    const timer = document.createElement("p");
+    timer.id = "ptc-countdown";
+    timer.textContent = remaining > 0
+        ? `Time remaining: ${remaining} seconds`
+        : "Required time completed. You can validate your visit.";
+
+    const completeButton = document.createElement("button");
+    completeButton.type = "button";
+    completeButton.className = "button";
+    completeButton.textContent = "Complete visit";
+    completeButton.disabled = remaining > 0;
+
+    completeButton.addEventListener("click", completePtcVisit);
+
+    panel.append(heading, timer, completeButton);
+
+    clearInterval(visitTimer);
+
+    if (remaining > 0) {
+        visitTimer = setInterval(() => {
+            const current = getActiveVisit();
+            if (!current) {
+                clearInterval(visitTimer);
                 return;
             }
 
-            logoutButton.disabled = true;
-            logoutButton.textContent = "Logging out...";
+            const seconds = Math.max(
+                0,
+                current.visitSeconds -
+                Math.floor((Date.now() - current.startedAt) / 1000)
+            );
 
-            try {
-                const response = await fetch(`${BACKEND_URL}/logout`, {
-                    method: "POST",
-                    headers: {
-                        "Authorization": `Bearer ${authToken}`
-                    }
-                });
+            timer.textContent = seconds > 0
+                ? `Time remaining: ${seconds} seconds`
+                : "Required time completed. You can validate your visit.";
 
-                const data = await response.json();
+            completeButton.disabled = seconds > 0;
 
-                if (!response.ok) {
-                    throw new Error(data.error || "Could not log out");
-                }
+            if (seconds === 0) clearInterval(visitTimer);
+        }, 1000);
+    }
+}
 
-                authToken = null;
-                sessionStorage.removeItem("growdropsToken");
-                updateSessionUI();
+async function completePtcVisit() {
+    const visit = getActiveVisit();
+    if (!visit) return;
 
-                loginMessage.textContent =
-                    "You have logged out successfully.";
+    const panel = document.getElementById("ptc-active-visit");
+    const button = panel.querySelector("button");
 
-                showNotice("You have logged out successfully.");
+    button.disabled = true;
+    button.textContent = "Validating visit...";
 
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth"
-                });
-
-            } catch (error) {
-                loginMessage.textContent = error.message;
-                showNotice(error.message);
-
-            } finally {
-                logoutButton.disabled = false;
-                logoutButton.textContent = "Log Out";
-            }
+    try {
+        const data = await apiRequest("/ptc/visits/complete", {
+            method: "POST",
+            body: JSON.stringify({ visit_id: visit.visitId })
         });
 
-        async function restoreSession() {
+        activeVisit = null;
+        sessionStorage.removeItem("growdropsActiveVisit");
+        clearInterval(visitTimer);
+
+        panel.replaceChildren();
+
+        const message = document.createElement("p");
+        message.textContent =
+            `Visit completed. Reward credited: ${formatUsd(data.reward_micro_usd)}`;
+
+        panel.appendChild(message);
+
+        showNotice(message.textContent);
+
+        await loadDashboard();
+        await loadPtcCampaigns();
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Try again";
+        showNotice(error.message);
+    }
+}
+
+/* ---------------- ADVERTISER AREA ---------------- */
+
+const advertiserForm = document.getElementById("advertiser-form");
+
+advertiserForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = document.getElementById("create-campaign-button");
+    const message = document.getElementById("advertiser-message");
+
+    const campaign = {
+        title: document.getElementById("campaign-title").value.trim(),
+        description: document.getElementById("campaign-description").value.trim(),
+        target_url: document.getElementById("campaign-url").value.trim(),
+        visit_seconds: Number(document.getElementById("campaign-duration").value),
+        visits_target: Number(document.getElementById("campaign-visits").value),
+        target_devices: "all",
+        target_countries: [],
+        daily_limit_enabled: false,
+        daily_limit: null,
+        redirect_after_completion: false
+    };
+
+    button.disabled = true;
+    button.textContent = "Creating campaign...";
+    message.textContent = "Submitting campaign...";
+
+    try {
+        const data = await apiRequest("/ptc/campaigns", {
+            method: "POST",
+            body: JSON.stringify(campaign)
+        });
+
+        const created = data.campaign;
+
+        message.textContent =
+            `Campaign created. ID: ${created.id}. ` +
+            `Total campaign cost: ${formatUsd(created.totalCostMicroUsd)}. ` +
+            `Status: ${created.status}.`;
+
+        advertiserForm.reset();
+        document.getElementById("campaign-visits").value = 50;
+
+        await loadMyCampaigns();
+        showNotice("Campaign created. It is awaiting payment.");
+    } catch (error) {
+        message.textContent = error.message;
+        showNotice(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Campaign";
+    }
+});
+
+async function loadMyCampaigns() {
+    const list = document.getElementById("my-campaign-list");
+
+    if (!authToken) {
+        list.textContent = "Please log in to view your campaigns.";
+        return;
+    }
+
+    list.innerHTML =
+        '<div class="dashboard-empty">Loading your campaigns...</div>';
+
+    try {
+        const data = await apiRequest("/ptc/my-campaigns");
+
+        list.replaceChildren();
+
+        if (!data.campaigns || data.campaigns.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "dashboard-empty";
+            empty.textContent = "You have not created any campaigns yet.";
+            list.appendChild(empty);
+            return;
+        }
+
+        data.campaigns.forEach(campaign => {
+            const card = document.createElement("article");
+            card.className = "dashboard-card";
+            card.style.marginTop = "14px";
+
+            const title = document.createElement("h4");
+            title.textContent = campaign.title;
+
+            const url = document.createElement("p");
+            url.textContent = campaign.target_url;
+
+            const progress = document.createElement("p");
+            progress.textContent =
+                `Visits: ${campaign.visits_completed} / ${campaign.visits_target}`;
+
+            const status = document.createElement("p");
+            status.textContent = `Status: ${campaign.status}`;
+
+            const cost = document.createElement("p");
+            const totalMicroUsd =
+                (Number(campaign.price_per_visit_micro_usd) *
+                    Number(campaign.visits_target)) +
+                Number(campaign.setup_fee_micro_usd || 0);
+
+            cost.textContent = `Campaign price: ${formatUsd(totalMicroUsd)}`;
+
+            card.append(title, url, progress, status, cost);
+            list.appendChild(card);
+        });
+    } catch (error) {
+        list.textContent = error.message;
+    }
+}
+
+document.getElementById("refresh-my-campaigns").addEventListener("click", loadMyCampaigns);
+
+/* ---------------- BACKEND AND LOGOUT ---------------- */
+
+async function checkBackend() {
+    try {
+        const response = await fetch(`${BACKEND_URL}/health`);
+        if (!response.ok) throw new Error("Backend unavailable");
+
+        const data = await response.json();
+        console.log("GrowDrops backend:", data);
+    } catch (error) {
+        console.error("Could not connect to GrowDrops backend:", error);
+    }
+}
+
+logoutButton.addEventListener("click", async () => {
+    if (!authToken) {
+        updateSessionUI();
+        return;
+    }
+
+    logoutButton.disabled = true;
+    logoutButton.textContent = "Logging out...";
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/logout`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${authToken}` }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not log out.");
+        }
+
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        sessionStorage.removeItem("growdropsActiveVisit");
+        activeVisit = null;
+        clearInterval(visitTimer);
+
+        updateSessionUI();
+
+        loginMessage.textContent = "You have logged out successfully.";
+        showNotice("You have logged out successfully.");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+        loginMessage.textContent = error.message;
+        showNotice(error.message);
+    } finally {
+        logoutButton.disabled = false;
+        logoutButton.textContent = "Log Out";
+    }
+});
+
+async function restoreSession() {
     if (!authToken) {
         updateSessionUI();
         return;
@@ -1627,7 +1913,7 @@ async function loadDashboard() {
 
 restoreSession();
 checkBackend();
-    </script>
+
 
 </body>
 
