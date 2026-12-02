@@ -802,6 +802,56 @@
         body.logged-in #account>.section-intro {
             display: none;
         }
+        .advertise-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 550px;
+    margin-top: 20px;
+}
+
+.advertise-form label {
+    display: block;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.advertise-form input,
+.advertise-form textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #668875;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #183528;
+    font: inherit;
+}
+
+.advertise-form input:focus,
+.advertise-form textarea:focus {
+    outline: 2px solid #58b887;
+    border-color: #58b887;
+}
+
+.advertise-form textarea {
+    resize: vertical;
+}
+
+.advertise-form button {
+    margin-top: 15px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.advertise-form .form-note {
+    font-size: 13px;
+    opacity: 0.8;
+}
     </style>
 </head>
 
