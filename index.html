@@ -1210,6 +1210,22 @@
                                     </select>
                                 </div>
 
+                                <div class="form-group">
+                                    <label for="campaignMode">Campaign Type</label>
+                                    <select id="campaignMode" name="campaign_mode" required>
+                                        <option value="flexible">Flexible - 20% discount</option>
+                                        <option value="guaranteed">Guaranteed visits - Full price</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Campaign Price</label>
+                                    <p id="campaignPrice" aria-live="polite">$1.60 USD</p>
+                                    <small id="campaignPriceNote">
+                                        Flexible campaign: visits are not guaranteed.
+                                    </small>
+                                </div>
+
                                 <button type="submit" disabled style="margin-top:12px; padding:12px;">
                                     Save Campaign
                                 </button>
