@@ -1235,6 +1235,47 @@
                                 </p>
 
                             </form>
+
+                            <script>
+                                document.addEventListener("DOMContentLoaded", () => {
+                                    const days = document.getElementById("campaignDays");
+                                    const mode = document.getElementById("campaignMode");
+                                    const price = document.getElementById("campaignPrice");
+                                    const note = document.getElementById("campaignPriceNote");
+
+                                    if (!days || !mode || !price || !note) return;
+
+                                    const prices = {
+                                        10: 2.00,
+                                        20: 3.50,
+                                        30: 5.00
+                                    };
+
+                                    function updateCampaignPrice() {
+                                        const basePrice = prices[Number(days.value)];
+
+                                        if (basePrice === undefined) {
+                                            price.textContent = "Select campaign duration";
+                                            return;
+                                        }
+
+                                        const flexible = mode.value === "flexible";
+                                        const finalPrice = flexible ? basePrice * 0.80 : basePrice;
+
+                                        price.textContent = "$" + finalPrice.toFixed(2) + " USD";
+
+                                        note.textContent = flexible
+                                            ? "20% discount. Visits are not guaranteed."
+                                            : "All contracted visits are guaranteed. Uncompleted visits are refunded proportionally.";
+                                    }
+
+                                    days.addEventListener("change", updateCampaignPrice);
+                                    mode.addEventListener("change", updateCampaignPrice);
+
+                                    updateCampaignPrice();
+                                });
+                            </script>
+
                         </div>
                     </section>
 
