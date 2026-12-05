@@ -486,7 +486,21 @@ loginForm.addEventListener("submit", async (event) => {
 
     const password =
         document.getElementById("login-password").value;
+    if (!window.turnstile || !loginTurnstileWidget) {
+        loginMessage.textContent = "Security verification is still loading. Please try again.";
+        submitButton.disabled = false;
+        submitButton.textContent = "Log In";
+        return;
+    }
 
+    const turnstileToken = turnstile.getResponse(loginTurnstileWidget);
+
+    if (!turnstileToken) {
+        loginMessage.textContent = "Please complete the security verification.";
+        submitButton.disabled = false;
+        submitButton.textContent = "Log In";
+        return;
+    }
 
     submitButton.disabled = true;
     submitButton.textContent = "Logging in...";
