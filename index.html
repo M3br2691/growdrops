@@ -57,7 +57,6 @@
                 <a class="button" href="#account" data-account-view="register">
                     Create Account
                 </a>
-                <div id="login-turnstile"></div>
                 <a class="button-secondary" href="#login-panel" data-account-view="login">
                     Log In
                 </a>
@@ -150,7 +149,6 @@
                 <button class="account-switch-button" id="show-login" type="button" aria-pressed="true">
                     Log In
                 </button>
-                <div id="register-turnstile"></div>
                 <button class="account-switch-button" id="show-register" type="button" aria-pressed="false">
                     Create Account
                 </button>
@@ -165,7 +163,7 @@
 
                     <label for="login-password">Password</label>
                     <input type="password" id="login-password" name="password" autocomplete="current-password" required>
-
+                    <div id="login-turnstile"></div>
                     <button class="button auth-button" type="submit">
                         Log In
                     </button>
@@ -189,7 +187,7 @@
                     <label for="register-password">Password</label>
                     <input type="password" id="register-password" name="password" minlength="12" maxlength="128"
                         autocomplete="new-password" required>
-
+                    <div id="register-turnstile"></div>
                     <button class="button auth-button" type="submit">
                         Create Account
                     </button>
@@ -439,25 +437,23 @@
         <p>© 2026 GrowDrops. All rights reserved.</p>
         <p>Small rewards. Big steps.</p>
     </footer>
-<script>
-window.onGrowDropsTurnstileLoad = function () {
-    loginTurnstileWidget = turnstile.render("#login-turnstile", {
-        sitekey: "0x4AAAAAAGhLolXwXS429sYh",
-        theme: "dark"
-    });
+    <script>
+        window.onGrowDropsTurnstileLoad = function () {
+            loginTurnstileWidget = turnstile.render("#login-turnstile", {
+                sitekey: "0x4AAAAAAGhLolXwXS429sYh",
+                theme: "dark"
+            });
 
-    registerTurnstileWidget = turnstile.render("#register-turnstile", {
-        sitekey: "0x4AAAAAAGhLolXwXS429sYh",
-        theme: "dark"
-    });
-};
-</script>
+            registerTurnstileWidget = turnstile.render("#register-turnstile", {
+                sitekey: "0x4AAAAAAGhLolXwXS429sYh",
+                theme: "dark"
+            });
+        };
+    </script>
 
-<script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onGrowDropsTurnstileLoad&render=explicit"
-    async
-    defer>
-</script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onGrowDropsTurnstileLoad&render=explicit"
+        async defer>
+        </script>
     <script src="app.js" defer></script>
 </body>
 
