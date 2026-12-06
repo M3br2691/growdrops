@@ -40,6 +40,83 @@ const BACKEND_URL =
     "https://growdrops-backend.mariaeugebrb.workers.dev";
 let loginTurnstileWidget = null;
 let registerTurnstileWidget = null;
+let turnstileScriptPromise = null;
+
+function loadTurnstileScript() {
+    if (window.turnstile) {
+        return Promise.resolve();
+    }
+
+    if (turnstileScriptPromise) {
+        return turnstileScriptPromise;
+    }
+
+    turnstileScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+
+        script.onload = () => {
+            if (window.turnstile) {
+                resolve();
+            } else {
+                reject(new Error("Turnstile could not be initialized"));
+            }
+        };
+
+        script.onerror = () => {
+            turnstileScriptPromise = null;
+            reject(new Error("Turnstile script could not be loaded"));
+        };
+
+        document.head.appendChild(script);
+    });
+
+    return turnstileScriptPromise;
+}
+
+async function loadTurnstileWidget(view) {
+    const isRegister = view === "register";
+    const containerId = isRegister ? "register-turnstile" : "login-turnstile";
+
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        console.error(`Turnstile container not found: ${containerId}`);
+        return;
+    }
+
+    try {
+        await loadTurnstileScript();
+
+        if (isRegister && registerTurnstileWidget !== null) {
+            turnstile.reset(registerTurnstileWidget);
+            return;
+        }
+
+        if (!isRegister && loginTurnstileWidget !== null) {
+            turnstile.reset(loginTurnstileWidget);
+            return;
+        }
+
+        const widgetId = turnstile.render(`#${containerId}`, {
+            sitekey: "0x4AAAAAAGhLolXwXS429sYh",
+            theme: "dark"
+        });
+
+        if (isRegister) {
+            registerTurnstileWidget = widgetId;
+        } else {
+            loginTurnstileWidget = widgetId;
+        }
+
+    } catch (error) {
+        console.error("Turnstile loading error:", error);
+        container.textContent = "CAPTCHA could not be loaded. Please refresh the page and try again.";
+    }
+}
 
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
@@ -372,11 +449,12 @@ async function checkBackend() {
 
 showLoginButton.addEventListener("click", () => {
     showAccountView("login");
+    loadTurnstileWidget("login");
 });
-
 
 showRegisterButton.addEventListener("click", () => {
     showAccountView("register");
+    loadTurnstileWidget("register");
 });
 
 
@@ -384,6 +462,7 @@ document.querySelectorAll("[data-account-view]").forEach((link) => {
     link.addEventListener("click", () => {
         const view = link.dataset.accountView;
         showAccountView(view);
+        loadTurnstileWidget(view);
     });
 });
 
