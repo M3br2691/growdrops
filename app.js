@@ -157,7 +157,7 @@ function showNotice(message) {
 
     noticeTimeout = setTimeout(() => {
         siteNotice.hidden = true;
-    }, 1000);
+    }, 6000);
 }
 
 
@@ -249,6 +249,7 @@ function updateSessionUI(user = null) {
 
 
         showAccountView("login");
+        loadTurnstileWidget("login");
     }
 }
 function showLoginError(message) {
@@ -381,7 +382,7 @@ campaignForm.addEventListener("submit", async (event) => {
         };
 
         const response = await fetch(
-            "https://growdrops-backend.mariaeugebrb.workers.dev/ptc/campaigns",
+            `${BACKEND_URL}/ptc/campaigns`,
             {
                 method: "POST",
                 headers: {
@@ -482,7 +483,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     const password =
         document.getElementById("register-password").value;
-    if (!window.turnstile || !registerTurnstileWidget) {
+    if (!window.turnstile || registerTurnstileWidget === null) {
         registerMessage.textContent = "Security verification is still loading. Please try again.";
         submitButton.disabled = false;
         submitButton.textContent = "Create Account";
@@ -539,7 +540,7 @@ registerForm.addEventListener("submit", async (event) => {
 
     } finally {
 
-        if (window.turnstile && registerTurnstileWidget) {
+        if (window.turnstile && registerTurnstileWidget !== null) {
             turnstile.reset(registerTurnstileWidget);
         }
 
@@ -565,7 +566,7 @@ loginForm.addEventListener("submit", async (event) => {
 
     const password =
         document.getElementById("login-password").value;
-    if (!window.turnstile || !loginTurnstileWidget) {
+    if (!window.turnstile || loginTurnstileWidget === null) {
         loginMessage.textContent = "Security verification is still loading. Please try again.";
         submitButton.disabled = false;
         submitButton.textContent = "Log In";
@@ -635,6 +636,9 @@ loginForm.addEventListener("submit", async (event) => {
 
 
     } finally {
+        if (window.turnstile && loginTurnstileWidget !== null) {
+            turnstile.reset(loginTurnstileWidget);
+        }
         submitButton.disabled = false;
         submitButton.textContent = "Log In";
     }
@@ -665,9 +669,6 @@ async function checkSession() {
 
         throw new Error(data.error || "Session invalid");
     }
-
-
-    console.log("Authenticated user:", data);
 
 
     return data;
