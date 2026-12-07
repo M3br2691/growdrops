@@ -31,6 +31,7 @@
         </nav>
 
         <div class="session-status" aria-live="polite">
+            <span class="earnings-chip" id="header-earnings" title="Total earned from the faucet" hidden>Earned: 0 sats</span>
             <a class="session-link" id="session-link" href="#login-panel">Not logged in</a>
 
             <span class="session-email" id="session-email"></span>
@@ -222,6 +223,11 @@
                         <a href="resend.html" target="_blank" rel="noopener noreferrer">Resend it here.</a>
                     </p>
                 </form>
+
+                <div class="social-login" id="google-login-wrap" hidden>
+                    <div class="divider"><span>or</span></div>
+                    <div id="google-login-button"></div>
+                </div>
             </div>
 
             <div class="auth-box" id="register-panel" hidden>
@@ -247,6 +253,11 @@
                         Spam or Promotions folder.
                     </p>
                 </form>
+
+                <div class="social-login" id="google-register-wrap" hidden>
+                    <div class="divider"><span>or</span></div>
+                    <div id="google-register-button"></div>
+                </div>
             </div>
 
             <div class="account-logged-in" id="account-logged-in" hidden>
@@ -314,7 +325,7 @@
 
                         <div class="dashboard-grid">
                             <article class="dashboard-card">
-                                <span>Available Balance</span>
+                                <span>Total Earned</span>
                                 <strong id="dashboard-balance">Loading...</strong>
                             </article>
 
@@ -324,7 +335,7 @@
                             </article>
 
                             <article class="dashboard-card">
-                                <span>Rewards Earned</span>
+                                <span>Faucet Claims</span>
                                 <strong id="dashboard-rewards">Loading...</strong>
                             </article>
                         </div>
@@ -464,6 +475,12 @@
                             <input type="text" id="faucet-address" name="address" autocomplete="off"
                                 maxlength="120" required>
 
+                            <p class="faucet-help">
+                                No FaucetPay account yet? You need one to receive your rewards.
+                                <a href="https://faucetpay.io/signup" target="_blank"
+                                    rel="noopener noreferrer">Create one for free</a>.
+                            </p>
+
                             <div id="faucet-turnstile"></div>
 
                             <button class="button auth-button" id="faucet-button" type="submit">
@@ -488,7 +505,9 @@
 
                 <p class="claim-note">
                     Log in, open the Faucet tab in your dashboard, pick a currency
-                    and claim your reward. Rewards are sent to your FaucetPay account.
+                    and claim your reward. Rewards are sent to your FaucetPay account
+                    (<a href="https://faucetpay.io/signup" target="_blank"
+                        rel="noopener noreferrer">create one for free</a> if you don't have one yet).
                 </p>
 
                 <a class="button" href="#account" data-account-view="login">

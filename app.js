@@ -38,6 +38,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const BACKEND_URL =
     "https://growdrops-backend.mariaeugebrb.workers.dev";
+
+// Public OAuth Client ID from Google Cloud (ends in
+// .apps.googleusercontent.com). It is NOT a secret.
+// While it is empty, Google sign-in stays disabled.
+const GOOGLE_CLIENT_ID = "";
 let loginTurnstileWidget = null;
 let registerTurnstileWidget = null;
 let faucetTurnstileWidget = null;
@@ -139,6 +144,7 @@ const sessionLink = document.getElementById("session-link");
 const sessionEmail = document.getElementById("session-email");
 const logoutButton = document.getElementById("logout-button");
 const accountEmail = document.getElementById("account-email");
+const headerEarnings = document.getElementById("header-earnings");
 
 
 const siteNotice = document.getElementById("site-notice");
@@ -150,7 +156,7 @@ let authToken = sessionStorage.getItem("growdropsToken");
 let noticeTimeout = null;
 
 
-function showNotice(message) {
+function showNotice(message, duration = 6000) {
     siteNotice.textContent = message;
     siteNotice.hidden = false;
 
@@ -160,7 +166,7 @@ function showNotice(message) {
 
     noticeTimeout = setTimeout(() => {
         siteNotice.hidden = true;
-    }, 6000);
+    }, duration);
 }
 
 
@@ -229,6 +235,7 @@ function updateSessionUI(user = null) {
 
 
         logoutButton.hidden = false;
+        headerEarnings.hidden = false;
 
 
         accountSwitcher.hidden = true;
@@ -249,6 +256,7 @@ function updateSessionUI(user = null) {
 
 
         logoutButton.hidden = true;
+        headerEarnings.hidden = true;
 
 
         accountSwitcher.hidden = false;
@@ -626,7 +634,7 @@ loginForm.addEventListener("submit", async (event) => {
         loginForm.reset();
 
 
-        showNotice("Login successful.");
+        showNotice("Login successful.", 2000);
 
 
         window.scrollTo({
@@ -718,8 +726,31 @@ async function loadDashboard() {
             `$${(amount / 1000000).toFixed(6)} USD`;
 
 
-        balanceElement.textContent =
-            formatUsd(dashboard.balanceMicroUsd);
+        const formatEarnings = (list) => {
+            if (!list || list.length === 0) {
+                return "0 sats";
+            }
+
+            return list.map((item) => {
+                if (item.currency === "BTC") {
+                    return `${Number(item.total).toLocaleString("en-US")} sats`;
+                }
+
+                if (Number.isInteger(item.decimals)) {
+                    const value = item.total / Math.pow(10, item.decimals);
+                    return `${value.toFixed(item.decimals)} ${item.currency}`;
+                }
+
+                return `${item.total} ${item.currency}`;
+            }).join(" · ");
+        };
+
+
+        const earningsText = formatEarnings(dashboard.faucetEarnings);
+
+
+        balanceElement.textContent = earningsText;
+        headerEarnings.textContent = `Earned: ${earningsText}`;
 
 
         visitsElement.textContent =
@@ -727,31 +758,49 @@ async function loadDashboard() {
 
 
         rewardsElement.textContent =
-            formatUsd(dashboard.rewardsEarnedMicroUsd);
+            dashboard.claimsCount;
+
+
+        const activityItems = [
+            ...dashboard.recentClaims.map((claim) => ({
+                created_at: claim.created_at,
+                label: claim.status === "pending"
+                    ? "Faucet claim (processing)"
+                    : "Faucet reward",
+                amount: claim.currency === "BTC"
+                    ? `+${Number(claim.reward_amount).toLocaleString("en-US")} sats`
+                    : `+${claim.reward_amount} ${claim.currency} (smallest unit)`
+            })),
+            ...dashboard.recentActivity.map((item) => ({
+                created_at: item.created_at,
+                label: item.description || item.reference_type,
+                amount: `${item.entry_type === "credit" ? "+" : "-"}${formatUsd(item.amount_micro_usd)}`
+            }))
+        ]
+            .sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)))
+            .slice(0, 10);
 
 
         activityElement.replaceChildren();
 
 
-        if (dashboard.recentActivity.length === 0) {
+        if (activityItems.length === 0) {
             activityElement.textContent =
                 "No account activity to display yet.";
             return;
         }
 
 
-        dashboard.recentActivity.forEach((item) => {
+        activityItems.forEach((item) => {
             const entry = document.createElement("p");
 
 
             const description = document.createElement("span");
-            description.textContent =
-                item.description || item.reference_type;
+            description.textContent = item.label;
 
 
             const amount = document.createElement("strong");
-            const sign = item.entry_type === "credit" ? "+" : "-";
-            amount.textContent = `${sign}${formatUsd(item.amount_micro_usd)}`;
+            amount.textContent = item.amount;
 
 
             entry.append(description, document.createTextNode(" — "), amount);
@@ -817,7 +866,7 @@ logoutButton.addEventListener("click", async () => {
             "You have logged out successfully.";
 
 
-        showNotice("You have logged out successfully.");
+        showNotice("You have logged out successfully.", 2000);
 
 
         window.scrollTo({
@@ -856,8 +905,145 @@ async function restoreSession() {
 }
 
 // ============================================================
+// GOOGLE SIGN-IN
+// ============================================================
+let googleScriptPromise = null;
+
+function loadGoogleScript() {
+    if (window.google && window.google.accounts) {
+        return Promise.resolve();
+    }
+
+    if (googleScriptPromise) {
+        return googleScriptPromise;
+    }
+
+    googleScriptPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+
+        script.onload = () => resolve();
+
+        script.onerror = () => {
+            googleScriptPromise = null;
+            reject(new Error("Google script could not be loaded"));
+        };
+
+        document.head.appendChild(script);
+    });
+
+    return googleScriptPromise;
+}
+
+async function handleGoogleCredential(googleResponse) {
+    try {
+        const response = await fetch(`${BACKEND_URL}/auth/google`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ credential: googleResponse.credential })
+        });
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+            throw new Error(data.error || "Google sign-in failed");
+        }
+
+
+        authToken = data.token;
+        sessionStorage.setItem("growdropsToken", authToken);
+
+
+        const sessionData = await checkSession();
+
+
+        updateSessionUI(sessionData.user);
+
+
+        showNotice("Login successful.", 2000);
+
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+
+    } catch (error) {
+        authToken = null;
+        sessionStorage.removeItem("growdropsToken");
+        updateSessionUI();
+
+
+        loginMessage.textContent = error.message;
+        registerMessage.textContent = error.message;
+        showNotice(error.message);
+    }
+}
+
+async function setupGoogleSignIn() {
+    // Stays disabled (buttons hidden) until a Client ID is configured.
+    if (!GOOGLE_CLIENT_ID) return;
+
+    try {
+        await loadGoogleScript();
+
+        google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential
+        });
+
+        [
+            ["google-login-button", "google-login-wrap"],
+            ["google-register-button", "google-register-wrap"]
+        ].forEach(([buttonId, wrapId]) => {
+            const button = document.getElementById(buttonId);
+            const wrap = document.getElementById(wrapId);
+
+            if (!button || !wrap) return;
+
+            google.accounts.id.renderButton(button, {
+                theme: "filled_black",
+                size: "large",
+                shape: "pill",
+                text: "continue_with",
+                width: 300
+            });
+
+            wrap.hidden = false;
+        });
+
+    } catch (error) {
+        console.error("Google sign-in could not be loaded:", error);
+    }
+}
+
+// ============================================================
 // FAUCET
 // ============================================================
+
+function showFaucetMessage(text, code) {
+    faucetMessage.replaceChildren(document.createTextNode(text));
+
+    if (code === "no_faucetpay_account") {
+        faucetMessage.appendChild(document.createTextNode(" "));
+
+        const link = document.createElement("a");
+        link.href = "https://faucetpay.io/signup";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Create your free FaucetPay account";
+
+        faucetMessage.appendChild(link);
+    }
+}
 const faucetForm = document.getElementById("faucet-form");
 const faucetCurrency = document.getElementById("faucet-currency");
 const faucetAddress = document.getElementById("faucet-address");
@@ -1043,7 +1229,11 @@ if (faucetForm) {
                     startFaucetCountdown(data.secondsRemaining);
                 }
 
-                throw new Error(data.error || "Could not process your claim.");
+                const claimError = new Error(
+                    data.error || "Could not process your claim."
+                );
+                claimError.code = data.code;
+                throw claimError;
             }
 
             faucetMessage.textContent = data.message;
@@ -1059,7 +1249,7 @@ if (faucetForm) {
             loadDashboard();
 
         } catch (error) {
-            faucetMessage.textContent = error.message;
+            showFaucetMessage(error.message, error.code);
             refreshFaucetButton();
 
         } finally {
@@ -1075,3 +1265,4 @@ if (faucetForm) {
 
 restoreSession();
 checkBackend();
+setupGoogleSignIn();
