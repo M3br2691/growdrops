@@ -8,14 +8,18 @@
         content="GrowDrops - Small rewards. Big steps. Start your crypto journey with simple rewards.">
     <title>GrowDrops | Small rewards. Big steps.</title>
 
+    <meta name="theme-color" content="#08130f">
+    <link rel="icon" href="logo-mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <header>
-        <div class="logo">GrowDrops</div>
-        <img src="logo-growdrops.webp" alt="GrowDrops" class="logo">
+        <a class="brand" href="#home" aria-label="GrowDrops home">
+            <img class="brand-mark" src="logo-mark.svg" alt="">
+            <span class="brand-name">Grow<span>Drops</span></span>
+        </a>
 
         <nav>
             <a href="#home">Home</a>
@@ -41,6 +45,15 @@
 
     <main>
         <section class="hero" id="home">
+            <div class="drops" aria-hidden="true">
+                <span class="drop d1"></span>
+                <span class="drop d2"></span>
+                <span class="drop d3"></span>
+                <span class="drop d4"></span>
+                <span class="drop d5"></span>
+                <span class="drop d6"></span>
+            </div>
+
             <p class="welcome">Welcome to GrowDrops</p>
 
             <h1>
@@ -65,6 +78,40 @@
             <a class="hero-info-link" href="#how-it-works">
                 Discover how it works
             </a>
+        </section>
+
+        <section class="section" id="coins">
+            <h2>Earn in your favorite coins</h2>
+
+            <p class="section-intro">
+                Bitcoin is live today. More currencies are being added as the faucet grows.
+            </p>
+
+            <div class="coin-chips">
+                <span class="coin-chip live">BTC <small>Live</small></span>
+                <span class="coin-chip">ETH <small>Soon</small></span>
+                <span class="coin-chip">DOGE <small>Soon</small></span>
+                <span class="coin-chip">LTC <small>Soon</small></span>
+                <span class="coin-chip">BCH <small>Soon</small></span>
+                <span class="coin-chip">DASH <small>Soon</small></span>
+                <span class="coin-chip">DGB <small>Soon</small></span>
+                <span class="coin-chip">TRX <small>Soon</small></span>
+                <span class="coin-chip">USDT <small>Soon</small></span>
+                <span class="coin-chip">USDC <small>Soon</small></span>
+                <span class="coin-chip">SOL <small>Soon</small></span>
+                <span class="coin-chip">XRP <small>Soon</small></span>
+                <span class="coin-chip">ADA <small>Soon</small></span>
+                <span class="coin-chip">TON <small>Soon</small></span>
+                <span class="coin-chip">XLM <small>Soon</small></span>
+                <span class="coin-chip">BNB <small>Soon</small></span>
+                <span class="coin-chip">ZEC <small>Soon</small></span>
+                <span class="coin-chip">XMR <small>Soon</small></span>
+                <span class="coin-chip">POL <small>Soon</small></span>
+                <span class="coin-chip">PEPE <small>Soon</small></span>
+                <span class="coin-chip">TRUMP <small>Soon</small></span>
+                <span class="coin-chip">FEY <small>Soon</small></span>
+                <span class="coin-chip">FLT <small>Soon</small></span>
+            </div>
         </section>
 
         <section class="section section-dark" id="how-it-works">
@@ -400,8 +447,34 @@
 
                     <section class="dashboard-panel" data-dashboard-panel="faucet" role="tabpanel" hidden>
                         <h3>GrowDrops Faucet</h3>
-                        <p class="dashboard-muted">The faucet is being prepared. The claim system is not active yet.</p>
-                        <a class="dashboard-action" href="#faucet">Go to Faucet section</a>
+                        <p class="dashboard-muted">
+                            Choose a currency, enter your FaucetPay email, username or
+                            wallet address, and claim your reward. You can claim once per hour.
+                        </p>
+
+                        <form class="auth-form" id="faucet-form">
+                            <label for="faucet-currency">Currency</label>
+                            <select id="faucet-currency" name="currency" required
+                                style="display:block; width:100%; box-sizing:border-box; padding:12px;">
+                            </select>
+
+                            <p class="dashboard-muted" id="faucet-reward" aria-live="polite"></p>
+
+                            <label for="faucet-address">Your FaucetPay email, username or address</label>
+                            <input type="text" id="faucet-address" name="address" autocomplete="off"
+                                maxlength="120" required>
+
+                            <div id="faucet-turnstile"></div>
+
+                            <button class="button auth-button" id="faucet-button" type="submit">
+                                Claim Now
+                            </button>
+
+                            <p class="auth-message" id="faucet-message" role="status" aria-live="polite"></p>
+                        </form>
+
+                        <!-- SPONSOR / AD SPACE: paste your ad network code inside this div. -->
+                        <div id="faucet-ad-slot" aria-label="Sponsored"></div>
                     </section>
                 </div>
             </div>
@@ -411,24 +484,16 @@
             <div class="faucet-box">
                 <h2>The GrowDrops Faucet</h2>
 
-                <span class="status">Coming soon</span>
+                <span class="status">Open to registered users</span>
 
-                <form class="claim-form">
-                    <label for="wallet">
-                        Your FaucetPay email or wallet address
-                    </label>
+                <p class="claim-note">
+                    Log in, open the Faucet tab in your dashboard, pick a currency
+                    and claim your reward. Rewards are sent to your FaucetPay account.
+                </p>
 
-                    <input type="text" id="wallet" name="wallet" placeholder="Enter your FaucetPay address"
-                        autocomplete="off" disabled>
-
-                    <button class="button claim-button" type="button" disabled>
-                        Claim Now
-                    </button>
-
-                    <p class="claim-note">
-                        The claim system is currently under development.
-                    </p>
-                </form>
+                <a class="button" href="#account" data-account-view="login">
+                    Log In to Claim
+                </a>
             </div>
         </section>
     </main>

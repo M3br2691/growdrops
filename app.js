@@ -40,6 +40,7 @@ const BACKEND_URL =
     "https://growdrops-backend.mariaeugebrb.workers.dev";
 let loginTurnstileWidget = null;
 let registerTurnstileWidget = null;
+let faucetTurnstileWidget = null;
 let turnstileScriptPromise = null;
 
 function loadTurnstileScript() {
@@ -78,8 +79,7 @@ function loadTurnstileScript() {
 }
 
 async function loadTurnstileWidget(view) {
-    const isRegister = view === "register";
-    const containerId = isRegister ? "register-turnstile" : "login-turnstile";
+    const containerId = `${view}-turnstile`;
 
     const container = document.getElementById(containerId);
 
@@ -88,16 +88,17 @@ async function loadTurnstileWidget(view) {
         return;
     }
 
+    const getWidget = () => {
+        if (view === "register") return registerTurnstileWidget;
+        if (view === "faucet") return faucetTurnstileWidget;
+        return loginTurnstileWidget;
+    };
+
     try {
         await loadTurnstileScript();
 
-        if (isRegister && registerTurnstileWidget !== null) {
-            turnstile.reset(registerTurnstileWidget);
-            return;
-        }
-
-        if (!isRegister && loginTurnstileWidget !== null) {
-            turnstile.reset(loginTurnstileWidget);
+        if (getWidget() !== null) {
+            turnstile.reset(getWidget());
             return;
         }
 
@@ -106,8 +107,10 @@ async function loadTurnstileWidget(view) {
             theme: "dark"
         });
 
-        if (isRegister) {
+        if (view === "register") {
             registerTurnstileWidget = widgetId;
+        } else if (view === "faucet") {
+            faucetTurnstileWidget = widgetId;
         } else {
             loginTurnstileWidget = widgetId;
         }
@@ -203,6 +206,10 @@ document.querySelectorAll("[data-dashboard-tab]").forEach((button) => {
 
         if (tabName === "ptc") {
             loadPtcCampaigns();
+        }
+
+        if (tabName === "faucet") {
+            loadFaucet();
         }
     });
 });
@@ -802,6 +809,7 @@ logoutButton.addEventListener("click", async () => {
 
         authToken = null;
         sessionStorage.removeItem("growdropsToken");
+        stopFaucetCountdown();
         updateSessionUI();
 
 
@@ -845,6 +853,223 @@ async function restoreSession() {
         sessionStorage.removeItem("growdropsToken");
         updateSessionUI();
     }
+}
+
+// ============================================================
+// FAUCET
+// ============================================================
+const faucetForm = document.getElementById("faucet-form");
+const faucetCurrency = document.getElementById("faucet-currency");
+const faucetAddress = document.getElementById("faucet-address");
+const faucetButton = document.getElementById("faucet-button");
+const faucetMessage = document.getElementById("faucet-message");
+const faucetReward = document.getElementById("faucet-reward");
+
+let faucetCountdownTimer = null;
+let faucetCoins = [];
+let faucetPaused = false;
+let faucetSecondsRemaining = 0;
+
+function stopFaucetCountdown() {
+    clearInterval(faucetCountdownTimer);
+    faucetCountdownTimer = null;
+}
+
+function formatWait(totalSeconds) {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+function refreshFaucetButton() {
+    if (!faucetButton) return;
+
+    if (faucetPaused) {
+        faucetButton.disabled = true;
+        faucetButton.textContent = "Faucet unavailable";
+        return;
+    }
+
+    if (faucetSecondsRemaining > 0) {
+        faucetButton.disabled = true;
+        faucetButton.textContent =
+            `Next claim in ${formatWait(faucetSecondsRemaining)}`;
+        return;
+    }
+
+    faucetButton.disabled = false;
+    faucetButton.textContent = "Claim Now";
+}
+
+function startFaucetCountdown(seconds) {
+    stopFaucetCountdown();
+
+    faucetSecondsRemaining = Math.max(0, Math.ceil(seconds));
+    refreshFaucetButton();
+
+    if (faucetSecondsRemaining === 0) return;
+
+    faucetCountdownTimer = setInterval(() => {
+        faucetSecondsRemaining -= 1;
+
+        if (faucetSecondsRemaining <= 0) {
+            faucetSecondsRemaining = 0;
+            stopFaucetCountdown();
+        }
+
+        refreshFaucetButton();
+    }, 1000);
+}
+
+function updateFaucetReward() {
+    if (!faucetReward || !faucetCurrency) return;
+
+    const coin = faucetCoins.find(
+        (item) => item.code === faucetCurrency.value
+    );
+
+    faucetReward.textContent = coin
+        ? `Reward per claim: ${coin.amount} ${coin.code}`
+        : "";
+}
+
+async function loadFaucet() {
+    if (!faucetForm) return;
+
+    loadTurnstileWidget("faucet");
+
+    if (!authToken) {
+        faucetMessage.textContent = "Please log in to use the faucet.";
+        return;
+    }
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/faucet/status`, {
+            headers: {
+                "Authorization": `Bearer ${authToken}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load the faucet.");
+        }
+
+        faucetCoins = data.coins;
+        faucetPaused = data.paused === true;
+
+        faucetCurrency.replaceChildren();
+
+        faucetCoins.forEach((coin) => {
+            const option = document.createElement("option");
+            option.value = coin.code;
+            option.textContent = `${coin.name} (${coin.code})`;
+            faucetCurrency.appendChild(option);
+        });
+
+        try {
+            const savedAddress = localStorage.getItem("growdropsFaucetAddress");
+
+            if (savedAddress && !faucetAddress.value) {
+                faucetAddress.value = savedAddress;
+            }
+        } catch {
+            // Browser storage is not available: nothing to restore.
+        }
+
+        faucetMessage.textContent = faucetPaused
+            ? "The faucet is temporarily unavailable. Please try again later."
+            : "";
+
+        updateFaucetReward();
+        startFaucetCountdown(data.secondsRemaining);
+
+    } catch (error) {
+        faucetMessage.textContent = error.message;
+    }
+}
+
+if (faucetForm) {
+    faucetCurrency.addEventListener("change", updateFaucetReward);
+
+    faucetForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!authToken) {
+            faucetMessage.textContent = "Please log in to use the faucet.";
+            return;
+        }
+
+        if (!window.turnstile || faucetTurnstileWidget === null) {
+            faucetMessage.textContent =
+                "Security verification is still loading. Please try again.";
+            return;
+        }
+
+        const turnstileToken = turnstile.getResponse(faucetTurnstileWidget);
+
+        if (!turnstileToken) {
+            faucetMessage.textContent =
+                "Please complete the security verification.";
+            return;
+        }
+
+        const address = faucetAddress.value.trim();
+
+        faucetButton.disabled = true;
+        faucetButton.textContent = "Processing...";
+        faucetMessage.textContent = "Sending your reward...";
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/faucet/claim`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    currency: faucetCurrency.value,
+                    address,
+                    turnstileToken
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                if (data.secondsRemaining) {
+                    startFaucetCountdown(data.secondsRemaining);
+                }
+
+                throw new Error(data.error || "Could not process your claim.");
+            }
+
+            faucetMessage.textContent = data.message;
+            showNotice(data.message);
+
+            try {
+                localStorage.setItem("growdropsFaucetAddress", address);
+            } catch {
+                // Browser storage is not available: address is not remembered.
+            }
+
+            startFaucetCountdown(data.secondsRemaining);
+            loadDashboard();
+
+        } catch (error) {
+            faucetMessage.textContent = error.message;
+            refreshFaucetButton();
+
+        } finally {
+            if (window.turnstile && faucetTurnstileWidget !== null) {
+                turnstile.reset(faucetTurnstileWidget);
+            }
+
+            refreshFaucetButton();
+        }
+    });
 }
 
 
