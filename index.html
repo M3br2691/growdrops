@@ -335,7 +335,7 @@
                             </article>
 
                             <article class="dashboard-card">
-                                <span>Faucet Claims</span>
+                                <span>Rewards Received</span>
                                 <strong id="dashboard-rewards">Loading...</strong>
                             </article>
                         </div>
@@ -351,8 +351,34 @@
                         <h3>Paid To Click</h3>
 
                         <p class="dashboard-muted">
-                            View available advertisements and earn rewards by visiting them.
+                            Visit an advertisement, keep it open until the timer ends, and
+                            receive your reward in satoshis on your FaucetPay account.
                         </p>
+
+                        <div class="ptc-visit-box" id="ptc-visit-box" hidden>
+                            <h4 id="ptc-visit-title">Visit in progress</h4>
+                            <p class="dashboard-muted" id="ptc-visit-status" aria-live="polite"></p>
+
+                            <form class="auth-form" id="ptc-confirm-form" hidden>
+                                <label for="ptc-address">Your FaucetPay email, username or address</label>
+                                <input type="text" id="ptc-address" name="address" autocomplete="off"
+                                    maxlength="120" required>
+
+                                <p class="faucet-help">
+                                    No FaucetPay account yet? You need one to receive your rewards.
+                                    <a href="https://faucetpay.io/signup" target="_blank"
+                                        rel="noopener noreferrer">Create one for free</a>.
+                                </p>
+
+                                <div id="ptc-turnstile"></div>
+
+                                <button class="button auth-button" id="ptc-confirm-button" type="submit">
+                                    Confirm visit and get reward
+                                </button>
+                            </form>
+
+                            <p class="auth-message" id="ptc-message" role="status" aria-live="polite"></p>
+                        </div>
 
                         <div id="ptc-campaign-list">
                             <div class="dashboard-empty">

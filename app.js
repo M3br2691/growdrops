@@ -46,6 +46,7 @@ const GOOGLE_CLIENT_ID = "";
 let loginTurnstileWidget = null;
 let registerTurnstileWidget = null;
 let faucetTurnstileWidget = null;
+let ptcTurnstileWidget = null;
 let turnstileScriptPromise = null;
 
 function loadTurnstileScript() {
@@ -96,6 +97,7 @@ async function loadTurnstileWidget(view) {
     const getWidget = () => {
         if (view === "register") return registerTurnstileWidget;
         if (view === "faucet") return faucetTurnstileWidget;
+        if (view === "ptc") return ptcTurnstileWidget;
         return loginTurnstileWidget;
     };
 
@@ -116,6 +118,8 @@ async function loadTurnstileWidget(view) {
             registerTurnstileWidget = widgetId;
         } else if (view === "faucet") {
             faucetTurnstileWidget = widgetId;
+        } else if (view === "ptc") {
+            ptcTurnstileWidget = widgetId;
         } else {
             loginTurnstileWidget = widgetId;
         }
@@ -291,6 +295,34 @@ function showLoginError(message) {
 }
 
 
+// ============================================================
+// PTC: view ads and earn satoshis
+// ============================================================
+const ptcVisitBox = document.getElementById("ptc-visit-box");
+const ptcVisitTitle = document.getElementById("ptc-visit-title");
+const ptcVisitStatus = document.getElementById("ptc-visit-status");
+const ptcConfirmForm = document.getElementById("ptc-confirm-form");
+const ptcAddress = document.getElementById("ptc-address");
+const ptcConfirmButton = document.getElementById("ptc-confirm-button");
+const ptcMessage = document.getElementById("ptc-message");
+
+let ptcVisit = null;
+
+function stopPtcVisit() {
+    if (ptcVisit && ptcVisit.timer) {
+        clearInterval(ptcVisit.timer);
+    }
+
+    ptcVisit = null;
+
+    if (ptcVisitBox) {
+        ptcVisitBox.hidden = true;
+        ptcConfirmForm.hidden = true;
+        ptcVisitStatus.textContent = "";
+        ptcMessage.textContent = "";
+    }
+}
+
 async function loadPtcCampaigns() {
     const campaignList = document.getElementById("ptc-campaign-list");
 
@@ -350,15 +382,32 @@ Loading advertisements...
 
 
             const duration = document.createElement("p");
-            duration.textContent = `Visit duration: ${campaign.visit_seconds} seconds`;
+            duration.textContent = `Time on ad: ${campaign.visit_seconds} seconds`;
 
 
             const reward = document.createElement("p");
-            reward.textContent =
-                `Reward: $${(campaign.reward_per_visit_micro_usd / 1000000).toFixed(6)} USD`;
+            reward.className = "ptc-reward";
+            reward.textContent = data.rewardSats > 0
+                ? `Reward: ${data.rewardSats} sats`
+                : "Reward: none right now";
 
 
-            card.append(title, description, duration, reward);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "button ptc-visit-button";
+
+            if (campaign.visited_today) {
+                button.disabled = true;
+                button.textContent = "Visited today";
+            } else {
+                button.textContent = "Visit ad";
+                button.addEventListener("click", () => {
+                    startPtcVisit(campaign, button);
+                });
+            }
+
+
+            card.append(title, description, duration, reward, button);
             campaignList.appendChild(card);
         });
 
@@ -367,6 +416,200 @@ Loading advertisements...
         campaignList.textContent = error.message;
     }
 }
+
+async function startPtcVisit(campaign, button) {
+    if (ptcVisit) {
+        ptcVisitBox.hidden = false;
+        ptcMessage.textContent = "Finish your current visit first.";
+        return;
+    }
+
+    // The tab is opened right now, inside the click, so pop-up blockers
+    // allow it. It is pointed to the ad once the server confirms the visit.
+    const adWindow = window.open("about:blank", "_blank");
+
+    if (!adWindow) {
+        ptcVisitBox.hidden = false;
+        ptcVisitStatus.textContent = "";
+        ptcMessage.textContent =
+            "Your browser blocked the ad window. Allow pop-ups for this site and try again.";
+        return;
+    }
+
+    adWindow.opener = null;
+
+    button.disabled = true;
+    ptcVisitBox.hidden = false;
+    ptcConfirmForm.hidden = true;
+    ptcMessage.textContent = "";
+    ptcVisitTitle.textContent = campaign.title;
+    ptcVisitStatus.textContent = "Opening the ad...";
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/ptc/visits/start`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ campaign_id: campaign.id })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not start the visit.");
+        }
+
+        adWindow.location.href = data.targetUrl;
+
+        beginPtcCountdown(data.visitId, data.visitSeconds, adWindow);
+
+    } catch (error) {
+        adWindow.close();
+        button.disabled = false;
+        ptcVisitStatus.textContent = "";
+        ptcMessage.textContent = error.message;
+    }
+}
+
+function beginPtcCountdown(visitId, seconds, adWindow) {
+    let secondsLeft = seconds;
+
+    ptcVisit = { visitId, adWindow, timer: null };
+    ptcVisitStatus.textContent = `Keep the ad open: ${secondsLeft}s`;
+
+    ptcVisit.timer = setInterval(() => {
+        if (adWindow.closed) {
+            clearInterval(ptcVisit.timer);
+            ptcVisit = null;
+            ptcVisitStatus.textContent = "";
+            ptcMessage.textContent =
+                "The ad tab was closed before the timer ended. Start the visit again.";
+            loadPtcCampaigns();
+            return;
+        }
+
+        secondsLeft -= 1;
+
+        if (secondsLeft > 0) {
+            ptcVisitStatus.textContent = `Keep the ad open: ${secondsLeft}s`;
+            return;
+        }
+
+        clearInterval(ptcVisit.timer);
+        ptcVisit.timer = null;
+
+        ptcVisitStatus.textContent =
+            "Timer complete. Confirm your visit to receive your reward.";
+        ptcConfirmForm.hidden = false;
+
+        try {
+            const savedAddress = localStorage.getItem("growdropsFaucetAddress");
+
+            if (savedAddress && !ptcAddress.value) {
+                ptcAddress.value = savedAddress;
+            }
+        } catch {
+            // Browser storage is not available: nothing to restore.
+        }
+
+        loadTurnstileWidget("ptc");
+    }, 1000);
+}
+
+if (ptcConfirmForm) {
+    ptcConfirmForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!ptcVisit) return;
+
+        if (!window.turnstile || ptcTurnstileWidget === null) {
+            ptcMessage.textContent =
+                "Security verification is still loading. Please try again.";
+            return;
+        }
+
+        const turnstileToken = turnstile.getResponse(ptcTurnstileWidget);
+
+        if (!turnstileToken) {
+            ptcMessage.textContent =
+                "Please complete the security verification.";
+            return;
+        }
+
+        const address = ptcAddress.value.trim();
+
+        ptcConfirmButton.disabled = true;
+        ptcConfirmButton.textContent = "Processing...";
+        ptcMessage.textContent = "Confirming your visit...";
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/ptc/visits/complete`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                },
+                body: JSON.stringify({
+                    visit_id: ptcVisit.visitId,
+                    address,
+                    turnstileToken
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                const visitError = new Error(
+                    data.error || "Could not confirm the visit."
+                );
+                visitError.code = data.code;
+                visitError.status = response.status;
+                throw visitError;
+            }
+
+            try {
+                localStorage.setItem("growdropsFaucetAddress", address);
+            } catch {
+                // Browser storage is not available: address is not remembered.
+            }
+
+            ptcVisit = null;
+            ptcConfirmForm.hidden = true;
+            ptcVisitStatus.textContent = "";
+            renderPayoutMessage(ptcMessage, data.message, null);
+            showNotice(data.message);
+
+            loadPtcCampaigns();
+            loadDashboard();
+
+        } catch (error) {
+            renderPayoutMessage(ptcMessage, error.message, error.code);
+
+            // The visit can no longer be confirmed: leave the flow.
+            if (error.status === 404 || error.status === 409) {
+                if (ptcVisit && ptcVisit.timer) {
+                    clearInterval(ptcVisit.timer);
+                }
+
+                ptcVisit = null;
+                ptcConfirmForm.hidden = true;
+                ptcVisitStatus.textContent = "";
+                loadPtcCampaigns();
+            }
+
+        } finally {
+            if (window.turnstile && ptcTurnstileWidget !== null) {
+                turnstile.reset(ptcTurnstileWidget);
+            }
+
+            ptcConfirmButton.disabled = false;
+            ptcConfirmButton.textContent = "Confirm visit and get reward";
+        }
+    });
+}
+
 const campaignForm = document.getElementById("campaignForm");
 
 campaignForm.addEventListener("submit", async (event) => {
@@ -764,9 +1007,13 @@ async function loadDashboard() {
         const activityItems = [
             ...dashboard.recentClaims.map((claim) => ({
                 created_at: claim.created_at,
-                label: claim.status === "pending"
-                    ? "Faucet claim (processing)"
-                    : "Faucet reward",
+                label: claim.is_ptc
+                    ? (claim.status === "pending"
+                        ? "PTC reward (processing)"
+                        : "PTC reward")
+                    : (claim.status === "pending"
+                        ? "Faucet claim (processing)"
+                        : "Faucet reward"),
                 amount: claim.currency === "BTC"
                     ? `+${Number(claim.reward_amount).toLocaleString("en-US")} sats`
                     : `+${claim.reward_amount} ${claim.currency} (smallest unit)`
@@ -859,6 +1106,7 @@ logoutButton.addEventListener("click", async () => {
         authToken = null;
         sessionStorage.removeItem("growdropsToken");
         stopFaucetCountdown();
+        stopPtcVisit();
         updateSessionUI();
 
 
@@ -1029,11 +1277,11 @@ async function setupGoogleSignIn() {
 // FAUCET
 // ============================================================
 
-function showFaucetMessage(text, code) {
-    faucetMessage.replaceChildren(document.createTextNode(text));
+function renderPayoutMessage(element, text, code) {
+    element.replaceChildren(document.createTextNode(text));
 
     if (code === "no_faucetpay_account") {
-        faucetMessage.appendChild(document.createTextNode(" "));
+        element.appendChild(document.createTextNode(" "));
 
         const link = document.createElement("a");
         link.href = "https://faucetpay.io/signup";
@@ -1041,8 +1289,12 @@ function showFaucetMessage(text, code) {
         link.rel = "noopener noreferrer";
         link.textContent = "Create your free FaucetPay account";
 
-        faucetMessage.appendChild(link);
+        element.appendChild(link);
     }
+}
+
+function showFaucetMessage(text, code) {
+    renderPayoutMessage(faucetMessage, text, code);
 }
 const faucetForm = document.getElementById("faucet-form");
 const faucetCurrency = document.getElementById("faucet-currency");

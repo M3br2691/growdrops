@@ -1133,3 +1133,61 @@ body.logged-in .dashboard-empty {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* PTC */
+#ptc-campaign-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+#ptc-campaign-list .dashboard-empty {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+#ptc-campaign-list h4 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+#ptc-campaign-list p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.ptc-reward {
+  color: var(--gold) !important;
+  font-weight: 800;
+}
+
+.ptc-visit-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 18px;
+  font-size: 14px;
+}
+
+.ptc-visit-box {
+  margin: 20px 0 4px;
+  padding: 22px;
+  border: 1px solid var(--green);
+  border-radius: 16px;
+  background: rgba(61, 220, 132, 0.07);
+}
+
+.ptc-visit-box[hidden] {
+  display: none;
+}
+
+.ptc-visit-box h4 {
+  margin-bottom: 6px;
+  font-size: 18px;
+}
+
+.ptc-visit-box .auth-form {
+  max-width: 520px;
+  margin-top: 16px;
+}
