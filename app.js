@@ -1515,6 +1515,88 @@ if (faucetForm) {
 }
 
 
+// ============================================================
+// PUBLIC PAYOUT COUNTER
+// ============================================================
+const paymentsSection = document.getElementById("payments");
+const statTotal = document.getElementById("stat-total");
+const statPayments = document.getElementById("stat-payments");
+const statPeople = document.getElementById("stat-people");
+const statLast = document.getElementById("stat-last");
+const statsNote = document.getElementById("stats-note");
+
+let lastPayoutAt = null;
+
+function formatTimeAgo(isoDate) {
+    const seconds = Math.max(
+        0,
+        Math.floor((Date.now() - Date.parse(isoDate)) / 1000)
+    );
+
+    if (seconds < 60) return "just now";
+
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} min ago`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} h ago`;
+
+    const days = Math.floor(hours / 24);
+    return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+function renderLastPayout() {
+    if (lastPayoutAt) {
+        statLast.textContent = formatTimeAgo(lastPayoutAt);
+    }
+}
+
+async function loadPublicStats() {
+    if (!paymentsSection) return;
+
+    try {
+        const response = await fetch(`${BACKEND_URL}/stats`);
+        const data = await response.json();
+
+        if (!response.ok || !data.payments || data.payments < 1) {
+            paymentsSection.hidden = true;
+            return;
+        }
+
+        statTotal.textContent = data.totals.map((item) => {
+            if (item.currency === "BTC") {
+                return `${Number(item.total).toLocaleString("en-US")} sats`;
+            }
+
+            if (Number.isInteger(item.decimals)) {
+                const value = item.total / Math.pow(10, item.decimals);
+                return `${value.toFixed(item.decimals)} ${item.currency}`;
+            }
+
+            return `${item.total} ${item.currency}`;
+        }).join(" · ");
+
+        statPayments.textContent = Number(data.payments).toLocaleString("en-US");
+        statPeople.textContent = Number(data.people).toLocaleString("en-US");
+
+        lastPayoutAt = data.lastPayoutAt;
+        renderLastPayout();
+
+        statsNote.textContent = data.since
+            ? `Counting payouts sent since ${new Date(data.since).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}. Numbers come straight from our records.`
+            : "";
+
+        paymentsSection.hidden = false;
+
+    } catch (error) {
+        console.error("Could not load payout counter:", error);
+        paymentsSection.hidden = true;
+    }
+}
+
 restoreSession();
 checkBackend();
 setupGoogleSignIn();
+loadPublicStats();
+setInterval(loadPublicStats, 60000);
+setInterval(renderLastPayout, 30000);
